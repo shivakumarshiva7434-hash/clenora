@@ -1,9 +1,25 @@
-import { readdirSync } from 'node:fs';
+import { cpSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 const frontendRoot = path.dirname(fileURLToPath(import.meta.url));
+const outDir = path.join(frontendRoot, 'dist');
+
+function copyStaticDirs() {
+  return {
+    name: 'copy-classic-js-and-images',
+    closeBundle() {
+      for (const dirName of ['js', 'images']) {
+        const src = path.join(frontendRoot, dirName);
+        const dest = path.join(outDir, dirName);
+        if (existsSync(src)) {
+          cpSync(src, dest, { recursive: true, force: true });
+        }
+      }
+    }
+  };
+}
 
 function collectHtmlFiles(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -27,6 +43,7 @@ const input = Object.fromEntries(
 );
 
 export default defineConfig({
+  plugins: [copyStaticDirs()],
   server: {
     proxy: {
       '/supabase-proxy': {
