@@ -1,0 +1,126 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Housekeeping Works</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/startup-theme.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="logo"><span class="logo-mark">C</span> Cleanora</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="services.html" class="active">Services</a>
+        </nav>
+      <div class="nav-actions">
+        <a href="auth.html" class="btn btn-primary rd-book-btn">Login/Register</a><button class="mobile-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="garden-services-hero">
+        <span class="eyebrow">Professional Premium Care</span>
+        <h1>Housekeeping Works</h1>
+        <p>Choose the housekeeping service you need.</p>
+      </div>
+
+      <div class="garden-cards-grid" id="housekeeping-cards-container">
+        <!-- Housekeeping Service Cards rendered dynamically -->
+      </div>
+      <div class="garden-action-bar" id="housekeeping-multi-bar" style="display:none;margin-top:28px;">
+        <div id="hk-selection-summary"></div>
+        <button type="button" class="btn btn-primary" id="hk-book-all-btn" style="padding:14px 28px;font-size:1rem;">BOOK ALL SERVICES →</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="logo"><span class="logo-mark">C</span> Cleanora</a>
+        <p>Premium housekeeping services, made simple. Book trusted professionals for a spotlessly clean, comfortable space.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        
+      </div>
+      <div>
+        <h4>Customer</h4>
+        
+        
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p>hello@cleanora.com</p>
+        <p>+91 98765 43210</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      &copy; 2026 Cleanora. All Rights Reserved.
+    </div>
+  </footer>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/multi-category-cart.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const itemsList = window.HKP.housekeepingServicesList || [];
+      const container = document.getElementById('housekeeping-cards-container');
+
+      container.innerHTML = itemsList.map((item) => {
+        return `
+          <article class="garden-card" data-id="${item.id}" style="cursor:pointer;">
+            <div class="garden-card-img-wrap">
+              <img src="${item.image}" alt="${item.name}" loading="lazy" />
+            </div>
+            <div class="garden-card-body">
+              <h3 class="garden-card-title">${item.title}</h3>
+              <p class="garden-card-desc">${item.description}</p>
+              <button type="button" class="garden-select-btn" data-explore-id="${item.id}" style="background:var(--primary); color:var(--white); border:none;">
+                Select Housekeeping Services →
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-explore-id], .garden-card').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          window.location.href = 'post-event-housekeeping-services.html';
+        });
+      });
+
+      const bar = document.getElementById('housekeeping-multi-bar');
+      const sumEl = document.getElementById('hk-selection-summary');
+      const btn = document.getElementById('hk-book-all-btn');
+      function syncBar() {
+        const s = window.HKP.MultiCart?.getSummary();
+        if (s && s.count > 0) {
+          bar.style.display = 'flex';
+          window.HKP.MultiCart.renderActionBar(sumEl, btn, { categoryLabel: 'Housekeeping Services', onCartChange: syncBar });
+        } else {
+          bar.style.display = 'none';
+        }
+      }
+      btn?.addEventListener('click', () => window.HKP.MultiCart?.proceedToCheckout());
+      syncBar();
+    });
+  </script>
+</body>
+</html>

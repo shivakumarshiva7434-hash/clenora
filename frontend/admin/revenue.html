@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Admin Payments &amp; Revenue</title>
+  <meta name="hkp-required-role" content="admin" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+  <link rel="stylesheet" href="../css/startup-theme.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body style="background:#F3FAF9;">
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="../index.html" class="logo"><span class="logo-mark">C</span> Cleanora Admin</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="customers.html">Customers</a>
+        <a href="agents.html">Agents</a>
+        <a href="bookings.html">Bookings</a>
+        <a href="services.html">Services</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-primary mobile-toggle" aria-label="Menu">☰</button>
+        <button class="btn btn-outline" data-logout>Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container admin-layout">
+      <aside class="admin-sidebar">
+        <h3>Admin Panel</h3>
+        <a href="dashboard.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+        <a href="customers.html"><i class="fa-solid fa-users"></i> Customers</a>
+        <a href="agents.html"><i class="fa-solid fa-user-gear"></i> Agents</a>
+        <a href="bookings.html"><i class="fa-solid fa-calendar-days"></i> Bookings</a>
+        <a href="services.html"><i class="fa-solid fa-list-check"></i> Services</a>
+        <a href="availability.html"><i class="fa-regular fa-clock"></i> Agent Availability</a>
+        <a class="active" href="revenue.html"><i class="fa-solid fa-coins"></i> Payments &amp; Revenue</a>
+        <a href="reports.html"><i class="fa-solid fa-chart-pie"></i> Reports</a>
+        <a href="profile.html"><i class="fa-solid fa-user-shield"></i> Profile</a>
+        <a href="#" data-logout><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </aside>
+
+      <div>
+        <div class="section-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h2>Payments &amp; Revenue</h2>
+            <p>Revenue totals calculated strictly from actual Completed and Paid bookings (excluding Pending, Rejected, and Cancelled).</p>
+          </div>
+          <input type="text" id="rev-search" placeholder="Search booking ID, customer, service..." style="padding:10px 14px;border:1px solid #E1ECEF;border-radius:10px;background:#fff;font-family:inherit;min-width:240px;" />
+        </div>
+
+        <div class="stat-cards-grid" style="margin-bottom:22px;">
+          <div class="dash-stat-card">
+            <div class="stat-icon icon-teal"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+            <div class="stat-details">
+              <span class="stat-label">Total Revenue</span>
+              <h2 class="stat-value" id="rev-total">₹0</h2>
+              <span class="stat-sub positive">Completed &amp; Paid Bookings</span>
+            </div>
+          </div>
+          <div class="dash-stat-card">
+            <div class="stat-icon icon-blue"><i class="fa-solid fa-calendar"></i></div>
+            <div class="stat-details">
+              <span class="stat-label">Monthly Revenue</span>
+              <h2 class="stat-value" id="rev-monthly">₹0</h2>
+              <span class="stat-sub neutral">Current Month</span>
+            </div>
+          </div>
+          <div class="dash-stat-card">
+            <div class="stat-icon icon-purple"><i class="fa-solid fa-calendar-week"></i></div>
+            <div class="stat-details">
+              <span class="stat-label">Weekly Revenue</span>
+              <h2 class="stat-value" id="rev-weekly">₹0</h2>
+              <span class="stat-sub neutral">Last 7 Days</span>
+            </div>
+          </div>
+          <div class="dash-stat-card">
+            <div class="stat-icon icon-amber"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="stat-details">
+              <span class="stat-label">Completed Booking Revenue</span>
+              <h2 class="stat-value" id="rev-completed">₹0</h2>
+              <span class="stat-sub positive" id="rev-completed-count">0 completed bookings</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel table-wrap" style="background:#fff;border:1px solid #E1ECEF;border-radius:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Booking ID</th>
+                <th>Customer</th>
+                <th>Agent</th>
+                <th>Services</th>
+                <th>Date</th>
+                <th>Booking Status</th>
+                <th>Payment Status</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+            <tbody id="rev-tbody">
+              <tr><td colspan="8" style="text-align:center;padding:24px;">Loading revenue records from Supabase...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script src="../js/common.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const tbody = document.getElementById('rev-tbody');
+      const searchInput = document.getElementById('rev-search');
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+      let allBookings = [];
+      let profilesById = new Map();
+
+      function isRevenueEligible(b) {
+        const st = window.HKP.normalizeBookingStatus(b);
+        const pay = String(b.payment_status || '').toLowerCase();
+        if (st === 'Pending Confirmation' || st === 'Rejected' || st === 'Cancelled') return false;
+        return st === 'Completed' || pay === 'paid' || pay === 'completed';
+      }
+
+      async function loadRevenue() {
+        if (!window.db) return;
+        try {
+          const [bRes, pRes] = await Promise.all([
+            window.db.from('bookings').select('*').order('created_at', { ascending: false }),
+            window.db.from('profiles').select('id,full_name,email')
+          ]);
+          if (bRes.error) throw bRes.error;
+          allBookings = bRes.data || [];
+          profilesById = new Map((pRes.data || []).map(p => [p.id, p]));
+          calculateKpis();
+          renderTable();
+        } catch (err) {
+          console.error('[Cleanora Admin Revenue]', err);
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:24px;color:#c0392b;">Error loading revenue: ${esc(err.message)}</td></tr>`;
+        }
+      }
+
+      function calculateKpis() {
+        const now = new Date();
+        const currentMonth = now.getMonth();
+        const currentYear = now.getFullYear();
+        const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+        let total = 0;
+        let monthly = 0;
+        let weekly = 0;
+        let completedSum = 0;
+        let completedCount = 0;
+
+        allBookings.forEach(b => {
+          const st = window.HKP.normalizeBookingStatus(b);
+          const amt = Number(window.HKP.getBookingAmount(b) || 0);
+          if (!isRevenueEligible(b)) return;
+
+          total += amt;
+          if (st === 'Completed') {
+            completedSum += amt;
+            completedCount += 1;
+          }
+
+          const refDate = new Date(b.completed_at || b.booking_date || b.created_at);
+          if (!isNaN(refDate.getTime())) {
+            if (refDate.getFullYear() === currentYear && refDate.getMonth() === currentMonth) {
+              monthly += amt;
+            }
+            if (refDate >= sevenDaysAgo) {
+              weekly += amt;
+            }
+          }
+        });
+
+        document.getElementById('rev-total').textContent = `₹${total.toLocaleString('en-IN')}`;
+        document.getElementById('rev-monthly').textContent = `₹${monthly.toLocaleString('en-IN')}`;
+        document.getElementById('rev-weekly').textContent = `₹${weekly.toLocaleString('en-IN')}`;
+        document.getElementById('rev-completed').textContent = `₹${completedSum.toLocaleString('en-IN')}`;
+        document.getElementById('rev-completed-count').textContent = `${completedCount} completed booking${completedCount === 1 ? '' : 's'}`;
+      }
+
+      function renderTable() {
+        const q = (searchInput.value || '').trim().toLowerCase();
+        const rows = allBookings.filter(b => {
+          if (!q) return true;
+          const cust = profilesById.get(b.customer_id)?.full_name || b.customer_name || '';
+          const agent = profilesById.get(b.agent_id)?.full_name || '';
+          return `${b.booking_number || b.id} ${cust} ${agent} ${window.HKP.getBookingServiceTitle(b)}`.toLowerCase().includes(q);
+        });
+
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:#607D9B;">No bookings found.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map(b => {
+          const st = window.HKP.normalizeBookingStatus(b);
+          const amt = Number(window.HKP.getBookingAmount(b) || 0);
+          const counted = isRevenueEligible(b);
+          const custName = profilesById.get(b.customer_id)?.full_name || b.customer_name || 'Customer';
+          const agentName = b.agent_id ? (profilesById.get(b.agent_id)?.full_name || 'Assigned Agent') : 'Unassigned';
+          const payLabel = b.payment_status || (st === 'Completed' ? 'Paid' : (st === 'Rejected' || st === 'Cancelled' ? 'Void' : 'Pending'));
+          const payStyle = counted ? 'background:#e6f6f5;color:#087F74;' : 'background:#F3FAF9;color:#607D9B;';
+
+          return `
+            <tr>
+              <td><strong>#${esc(b.booking_number || b.id.slice(0, 8))}</strong></td>
+              <td>${esc(custName)}</td>
+              <td>${esc(agentName)}</td>
+              <td style="max-width:220px;">${esc(window.HKP.getBookingServiceTitle(b))}</td>
+              <td>${esc(b.booking_date || '—')}</td>
+              <td>${window.HKP.renderBookingStatusBadge(st)}</td>
+              <td><span class="badge" style="${payStyle}">${esc(payLabel)}</span></td>
+              <td><strong style="color:${counted ? '#087F74' : '#607D9B'};">₹${amt.toLocaleString('en-IN')}</strong></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      searchInput?.addEventListener('input', renderTable);
+      window.addEventListener('hkp:auth-ready', loadRevenue);
+    });
+  </script>
+</body>
+</html>

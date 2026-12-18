@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cleanora | Admin Dashboard</title>
+  <meta name="hkp-required-role" content="admin" />
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <link rel="stylesheet" href="../css/startup-theme.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="admin-page admin-dashboard-page" style="background:#F3FAF9;">
+
+  <header class="dash-header">
+    <div class="dash-header-container">
+      <a href="../index.html" class="logo">
+        <span class="logo-mark" style="background:#0D9F91;">C</span> <span>Cleanora Admin</span>
+      </a>
+      <div class="dash-header-actions">
+        <div class="user-menu">
+          <span class="admin-badge" style="background:#e6f6f5;color:#087F74;border:1px solid #a5e4df;"><i class="fa-solid fa-shield-halved"></i> <span id="admin-header-name">…</span></span>
+          <button type="button" class="btn-logout-small" data-logout title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+        <button class="mobile-toggle" id="admin-mobile-menu-btn" aria-label="Toggle navigation">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="dash-wrapper">
+    <aside class="dash-sidebar" id="admin-sidebar">
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="active"><i class="fa-solid fa-chart-line"></i> <span>Dashboard</span></a>
+        <a href="customers.html"><i class="fa-solid fa-users"></i> <span>Customers</span></a>
+        <a href="agents.html"><i class="fa-solid fa-user-gear"></i> <span>Agents</span></a>
+        <a href="bookings.html"><i class="fa-solid fa-calendar-days"></i> <span>Bookings</span></a>
+        <a href="services.html"><i class="fa-solid fa-list-check"></i> <span>Services</span></a>
+        <a href="availability.html"><i class="fa-regular fa-clock"></i> <span>Agent Availability</span></a>
+        <a href="revenue.html"><i class="fa-solid fa-coins"></i> <span>Payments &amp; Revenue</span></a>
+        <a href="reports.html"><i class="fa-solid fa-chart-pie"></i> <span>Reports</span></a>
+        <a href="profile.html"><i class="fa-solid fa-user-shield"></i> <span>Profile</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <button type="button" class="sidebar-logout-btn" data-logout>
+          <i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div class="dash-welcome">
+        <div>
+          <h1 class="welcome-title">Welcome Back, <span id="admin-welcome-name">…</span>! 👋</h1>
+          <p class="welcome-subtitle">Monitor customers, housekeeping agents, bookings, availability, services and real-time revenue.</p>
+        </div>
+        <div class="date-badge">
+          <i class="fa-regular fa-calendar"></i>
+          <span>Today:</span> <strong id="admin-today-date">-- --- ----</strong>
+        </div>
+      </div>
+
+      <!-- 8 SUMMARY KPI CARDS -->
+      <div class="stat-cards-grid admin-stats-grid">
+        <div class="dash-stat-card">
+          <div class="stat-icon icon-blue"><i class="fa-solid fa-users"></i></div>
+          <div class="stat-details">
+            <span class="stat-label">Total Customers</span>
+            <h2 class="stat-value" id="admin-stat-customers">0</h2>
+            <span class="stat-sub positive">Registered Users</span>
+          </div>
+        </div>
+
+        <div class="dash-stat-card">
+          <div class="stat-icon icon-teal"><i class="fa-solid fa-user-check"></i></div>
+          <div class="stat-details">
+            <span class="stat-label">Total Agents</span>
+            <h2 class="stat-value" id="admin-stat-agents">0</h2>
+            <span class="stat-sub positive">Service Partners</span>
+          </div>
+        </div>
+
+        <div class="dash-stat-card">
+          <div class="stat-icon icon-purple"><i class="fa-solid fa-calendar-check"></i></div>
+          <div class="stat-details">
+            <span class="stat-label">Total Bookings</span>
+            <h2 class="stat-value" id="admin-stat-bookings">0</h2>
+            <span class="stat-sub neutral">All time</span>
+          </div>
+        </div>
+
+        <div class="dash-stat-card">
+          <div class="stat-icon icon-amber"><i class="fa-solid fa-hourglass-half"></i></div>
+          <div class="stat-details">
+            <span class="stat-label">Pending Bookings</span>
+            <h2 class="stat-value" id="admin-stat-pending">0</h2>
+            <span class="stat-sub warning">Awaiting confirmation</span>
+          </div>
+        </div>
+
+        <div class="dash-stat-card">
+          <div class="stat-icon icon-teal"><i class="fa-solid fa-check"></i></div>
+          <div class="stat-details">
+            <span class="stat-label">Confirmed Bookings</span>
+            <h2 class="stat-value" id="admin-stat-confirmed">0</h2>
+            <span class="stat-sub positive">Slot reserved</span>
+          </div>
+        </div>
+
+        <div class="dash-stat-card">
+          <div class="stat-icon icon-green"><i class="fa-solid fa-circle-check"></i></div>
+          <div class="stat-details">
+            <span class="stat-label">Completed Bookings</span>
+            <h2 class="stat-value" id="admin-stat-completed">0</h2>
+            <span class="stat-sub positive">Fulfilled</span>
+          </div>
+        </div>
+
+        <div class="dash-stat-card">
+          <div class="stat-icon icon-red"><i class="fa-solid fa-circle-xmark"></i></div>
+          <div class="stat-details">
+            <span class="stat-label">Rejected Bookings</span>
+            <h2 class="stat-value" id="admin-stat-rejected">0</h2>
+            <span class="stat-sub danger">Declined slots</span>
+          </div>
+        </div>
+
+        <div class="dash-stat-card">
+          <div class="stat-icon icon-emerald"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+          <div class="stat-details">
+            <span class="stat-label">Total Revenue</span>
+            <h2 class="stat-value" id="admin-stat-revenue">₹0</h2>
+            <span class="stat-sub positive">Completed / Paid</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHARTS + QUICK LINKS -->
+      <div class="dash-content-grid">
+        <div class="dash-col-left" style="grid-column: span 2;">
+          <div class="dash-section" style="margin-bottom:20px;">
+            <div class="section-header-flex">
+              <h3 class="section-heading">Booking Status Distribution</h3>
+              <a href="reports.html" class="view-all-link">Full Reports <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+            <div class="panel" style="padding:20px;background:#fff;border:1px solid #E1ECEF;border-radius:14px;">
+              <div class="summary-chart" id="admin-status-chart" style="min-height:180px;">
+                <!-- Populated dynamically -->
+              </div>
+              <div id="admin-status-chart-legend" style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:0.82rem;font-weight:600;color:#142D4A;"></div>
+            </div>
+          </div>
+
+          <!-- RECENT BOOKINGS -->
+          <div class="dash-section">
+            <div class="section-header-flex">
+              <h3 class="section-heading">Recent Platform Bookings</h3>
+              <a href="bookings.html" class="view-all-link">Manage All Bookings <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+            <div class="panel">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Booking ID</th>
+                      <th>Customer</th>
+                      <th>Service</th>
+                      <th>Agent Assigned</th>
+                      <th>Date &amp; Time</th>
+                      <th>Price</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-recent-bookings-tbody">
+                    <tr><td colspan="8" style="text-align: center;">Loading bookings data...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script src="../js/admin-dashboard.js"></script>
+</body>
+</html>

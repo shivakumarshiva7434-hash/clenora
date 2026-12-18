@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Laundry Works</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/startup-theme.css" />
+  <style>
+    .laundry-custom-panel {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-top: 32px;
+      box-shadow: var(--shadow-sm);
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .laundry-custom-panel.active {
+      display: block;
+    }
+    .panel-section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .option-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .option-pill {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-pill:hover {
+      border-color: var(--primary);
+    }
+    .option-pill.selected {
+      background: #f0faf8;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .item-counter-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .item-counter-name {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .item-counter-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .counter-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .counter-btn:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .counter-val {
+      font-weight: 700;
+      min-width: 20px;
+      text-align: center;
+      color: var(--primary-dark);
+    }
+    .pickup-info-box {
+      background: #f0faf8;
+      border: 1px dashed var(--primary);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .pickup-info-icon {
+      font-size: 1.5rem;
+    }
+    .pickup-info-text strong {
+      display: block;
+      color: var(--primary-dark);
+      font-size: 0.95rem;
+    }
+    .pickup-info-text span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="logo"><span class="logo-mark">C</span> Cleanora</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="services.html" class="active">Services</a>
+        </nav>
+      <div class="nav-actions"><a href="auth.html" class="btn btn-primary rd-book-btn">Login/Register</a><button class="mobile-toggle" aria-label="Open navigation">☰</button></div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="garden-services-hero">
+        <span class="eyebrow">Professional Garment & Fabric Care</span>
+        <h1>Laundry Works</h1>
+        <p>Choose the laundry service you need.</p>
+      </div>
+
+      <div class="garden-cards-grid" id="laundry-cards-container">
+        <!-- 10 Laundry Service Cards rendered dynamically -->
+      </div>
+
+      <!-- Optional Item & Service Options Customization Panel -->
+      <div class="laundry-custom-panel" id="laundry-options-panel">
+        <div class="panel-section-title">
+          <span>⚙️</span> Choose Service Option for <span id="selected-service-name-title" style="color: var(--primary);">Service</span>
+        </div>
+        <div class="option-pills" id="laundry-option-pills">
+          <!-- Render options pills dynamically -->
+        </div>
+
+        <div class="panel-section-title">
+          <span>🧺</span> Select Items & Quantities (Optional)
+        </div>
+        <div class="items-grid" id="laundry-items-grid">
+          <!-- Render item counters dynamically -->
+        </div>
+
+        <div class="pickup-info-box">
+          <span class="pickup-info-icon">🚚</span>
+          <div class="pickup-info-text">
+            <strong>Doorstep Pickup & Delivery Included</strong>
+            <span>Our specialist will pick up your laundry at your scheduled date and time slot, and deliver it back fresh & spotless.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="garden-action-bar" id="laundry-action-bar">
+        <div id="selection-status-text">
+          <strong style="font-size: 1.1rem; color: var(--text); display: block;">No Service Selected</strong>
+          <span style="font-size: 0.86rem; color: var(--muted);">Click "Select Service" on any laundry card above to proceed.</span>
+        </div>
+        <button type="button" class="btn btn-primary" id="book-selected-btn" disabled style="padding: 14px 28px; font-size: 1rem; opacity: 0.6; cursor: not-allowed;">
+          Book Selected Service <span>→</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="logo"><span class="logo-mark">C</span> Cleanora</a>
+        <p>Professional home & laundry care services, made simple. Book trusted professionals for doorstep laundry, dry cleaning, and fabric care.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        
+      </div>
+      <div>
+        <h4>Customer</h4>
+        
+        
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p>hello@cleanora.com</p>
+        <p>+91 98765 43210</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      © 2026 Cleanora. All Rights Reserved.
+    </div>
+  </footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-client.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/multi-category-cart.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const laundryItems = window.HKP.laundryServicesList || [];
+      const container = document.getElementById('laundry-cards-container');
+      const selectionText = document.getElementById('selection-status-text');
+      const bookBtn = document.getElementById('book-selected-btn');
+
+      const optionsPanel = document.getElementById('laundry-options-panel');
+      const titleSpan = document.getElementById('selected-service-name-title');
+      const pillsContainer = document.getElementById('laundry-option-pills');
+      const itemsGrid = document.getElementById('laundry-items-grid');
+
+      const itemTypes = [
+        'Shirts', 'T-Shirts', 'Pants', 'Jeans', 'Sarees', 
+        'Dresses', 'Bedsheets', 'Blankets', 'Towels', 'Jackets/Coats', 'Shoes/Sneakers'
+      ];
+
+      // Set of selected item IDs for this page backed by persistent MultiCart
+      let selectedOption = 'Standard Wash';
+      let itemCounts = {};
+
+      itemTypes.forEach(type => itemCounts[type] = 0);
+
+      function renderCards() {
+        container.innerHTML = laundryItems.map((item) => {
+          const isSelected = window.HKP.MultiCart.hasService(item.id);
+          const priceStr = item.price ? `₹${item.price.toLocaleString('en-IN')}` : '';
+          return `
+            <article class="garden-card ${isSelected ? 'selected-card' : ''}" data-id="${item.id}">
+              <div class="garden-card-img-wrap">
+                <img src="${item.image}" alt="${item.name}" loading="lazy" />
+                <div class="garden-card-badge">✓ Added</div>
+                ${priceStr ? `<div class="price-pill">${priceStr}</div>` : ''}
+              </div>
+              <div class="garden-card-body">
+                <h3 class="garden-card-title">${item.title}</h3>
+                <p class="garden-card-desc">${item.description}</p>
+                <div class="service-meta-row">
+                  ${item.duration ? `<span class="meta-chip"><i class="fa-regular fa-clock"></i> ${item.duration}</span>` : ''}
+                  ${priceStr ? `<span class="meta-chip price-chip"><i class="fa-solid fa-indian-rupee-sign"></i> ${priceStr}</span>` : ''}
+                </div>
+                <button type="button" class="garden-select-btn" data-select-id="${item.id}">
+                  ${isSelected ? '✓ Added (Click to remove)' : '+ Add Service'}
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.garden-card').forEach(card => {
+          card.addEventListener('click', () => toggleService(card.getAttribute('data-id')));
+        });
+
+        container.querySelectorAll('.garden-select-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleService(btn.getAttribute('data-select-id'));
+          });
+        });
+      }
+
+      function toggleService(itemId) {
+        const lastSelected = laundryItems.find(l => l.id === itemId);
+        if (!lastSelected) return;
+        const res = window.HKP.MultiCart.toggleService({
+          ...lastSelected,
+          category: 'Laundry Services',
+          serviceOption: selectedOption,
+          itemsSummary: getSelectedItemsSummary()
+        });
+
+        if (res.added) {
+          selectedOption = lastSelected.options && lastSelected.options.length ? lastSelected.options[0] : '';
+          titleSpan.textContent = lastSelected.name;
+          renderOptionPills(lastSelected.options || []);
+          renderItemCounters();
+          optionsPanel.classList.add('active');
+        } else if (!laundryItems.some(l => window.HKP.MultiCart.hasService(l.id))) {
+          optionsPanel.classList.remove('active');
+        }
+
+        renderCards();
+        updateActionBar();
+      }
+
+      function renderOptionPills(optionsList) {
+        if (!optionsList || !optionsList.length) {
+          pillsContainer.innerHTML = '<span style="font-size:0.88rem; color:var(--muted);">Standard Service Option</span>';
+          return;
+        }
+
+        pillsContainer.innerHTML = optionsList.map(opt => `
+          <button type="button" class="option-pill ${opt === selectedOption ? 'selected' : ''}" data-opt="${opt}">
+            ${opt === selectedOption ? '✓ ' : ''}${opt}
+          </button>
+        `).join('');
+
+        pillsContainer.querySelectorAll('.option-pill').forEach(pill => {
+          pill.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectedOption = pill.getAttribute('data-opt');
+            renderOptionPills(optionsList);
+            updateActionBar();
+          });
+        });
+      }
+
+      function renderItemCounters() {
+        itemsGrid.innerHTML = itemTypes.map(type => `
+          <div class="item-counter-card">
+            <span class="item-counter-name">${type}</span>
+            <div class="item-counter-controls">
+              <button type="button" class="counter-btn minus-btn" data-type="${type}">-</button>
+              <span class="counter-val" id="cnt-${type}">${itemCounts[type]}</span>
+              <button type="button" class="counter-btn plus-btn" data-type="${type}">+</button>
+            </div>
+          </div>
+        `).join('');
+
+        itemsGrid.querySelectorAll('.minus-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const type = btn.getAttribute('data-type');
+            if (itemCounts[type] > 0) {
+              itemCounts[type]--;
+              document.getElementById(`cnt-${type}`).textContent = itemCounts[type];
+              updateActionBar();
+            }
+          });
+        });
+
+        itemsGrid.querySelectorAll('.plus-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const type = btn.getAttribute('data-type');
+            itemCounts[type]++;
+            document.getElementById(`cnt-${type}`).textContent = itemCounts[type];
+            updateActionBar();
+          });
+        });
+      }
+
+      function getSelectedItemsSummary() {
+        const parts = [];
+        for (const [type, count] of Object.entries(itemCounts)) {
+          if (count > 0) {
+            parts.push(`${type} × ${count}`);
+          }
+        }
+        return parts.join(', ');
+      }
+
+      function updateActionBar() {
+        window.HKP.MultiCart.renderActionBar(selectionText, bookBtn, {
+          categoryLabel: 'Laundry Services',
+          onCartChange: () => {
+            renderCards();
+            updateActionBar();
+          }
+        });
+      }
+
+      bookBtn.addEventListener('click', () => {
+        window.HKP.MultiCart.proceedToCheckout();
+      });
+
+      renderCards();
+      updateActionBar();
+      window.HKP?.syncCatalogFromSupabase?.().then((updated) => {
+        if (updated) {
+          renderCards();
+          updateActionBar();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

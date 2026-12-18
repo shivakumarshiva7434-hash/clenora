@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | My Addresses</title>
+  <meta name="description" content="Manage your saved service addresses for quick Cleanora bookings." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/customer.css" />
+  <link rel="stylesheet" href="../css/customer-dashboard-extra.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body.cust-page { font-family: 'Inter', system-ui, sans-serif; background: #F3FAF9; color: #142D4A; min-height: 100vh; }
+    .cp-topbar { background: #fff; height: 66px; border-bottom: 1px solid #E1ECEF; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; position: sticky; top: 0; z-index: 100; }
+    .cp-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: 'Poppins', sans-serif; font-size: 1.25rem; font-weight: 800; color: #142D4A; }
+    .cp-logo .lm { width: 34px; height: 34px; background: linear-gradient(135deg, #0D9F91, #087F74); color: #fff; border-radius: 9px; display: grid; place-items: center; font-size: 1rem; font-weight: 900; }
+    .cp-logout-btn { padding: 7px 16px; background: transparent; border: 1px solid #E1ECEF; border-radius: 8px; color: #607D9B; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .cp-logout-btn:hover { border-color: #ef4444; color: #ef4444; }
+    .cp-layout { display: grid; grid-template-columns: 248px 1fr; min-height: calc(100vh - 66px); }
+    .cp-sidebar { background: #142D4A; padding: 20px 12px; position: sticky; top: 66px; min-height: calc(100vh - 66px); }
+    .cp-main { padding: 28px 30px; max-width: 800px; }
+    .cp-page-title { font-family: 'Poppins', sans-serif; font-size: 1.5rem; font-weight: 700; color: #142D4A; margin-bottom: 4px; }
+    .cp-page-subtitle { color: #607D9B; font-size: 0.88rem; margin-bottom: 24px; }
+    .cp-card { background: #fff; border: 1px solid #E1ECEF; border-radius: 16px; padding: 26px; box-shadow: 0 2px 10px rgba(20,45,74,0.04); margin-bottom: 20px; }
+    .cp-card-title { font-size: 1rem; font-weight: 700; color: #142D4A; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid #F3FAF9; display: flex; align-items: center; gap: 8px; }
+    .cp-card-title i { color: #0D9F91; }
+    .cp-form-group { margin-bottom: 18px; }
+    .cp-form-group label { display: block; font-size: 0.8rem; font-weight: 600; color: #607D9B; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .cp-form-group input, .cp-form-group textarea { width: 100%; padding: 10px 14px; border: 1px solid #E1ECEF; border-radius: 9px; font-size: 0.9rem; font-family: inherit; color: #142D4A; background: #F3FAF9; outline: none; transition: all 0.2s; }
+    .cp-form-group input:focus, .cp-form-group textarea:focus { border-color: #0D9F91; background: #fff; box-shadow: 0 0 0 3px rgba(13,159,145,0.1); }
+    .cp-form-group textarea { min-height: 110px; resize: vertical; }
+    .cp-btn-primary { padding: 10px 22px; background: linear-gradient(135deg, #0D9F91, #087F74); color: #fff; border: none; border-radius: 9px; font-size: 0.92rem; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 7px; }
+    .cp-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(13,159,145,0.3); }
+    .cp-btn-primary:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+    .addr-list { display: grid; gap: 12px; margin-bottom: 18px; }
+    .addr-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; background: #F3FAF9; border: 1px solid #E1ECEF; border-radius: 12px; }
+    .addr-item-ico { width: 36px; height: 36px; border-radius: 9px; background: linear-gradient(135deg, #0D9F91, #087F74); display: grid; place-items: center; color: #fff; font-size: 0.9rem; flex-shrink: 0; }
+    .addr-item-text { flex: 1; font-size: 0.88rem; color: #142D4A; font-weight: 500; }
+    .addr-item-label { font-size: 0.74rem; color: #607D9B; margin-top: 2px; }
+    .addr-empty { text-align: center; padding: 24px; color: #94a3b8; font-size: 0.88rem; }
+    small.hint { font-size: 0.75rem; color: #94a3b8; display: block; margin-top: 4px; }
+    @media (max-width: 900px) { .cp-layout { grid-template-columns: 1fr; } .cp-sidebar { display: none; } .cp-main { padding: 20px 16px; } }
+  </style>
+</head>
+<body class="cust-page">
+  <header class="cp-topbar">
+    <a href="../index.html" class="cp-logo"><div class="lm">C</div><span>Cleanora</span></a>
+    <button class="cp-logout-btn" data-logout type="button"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+  </header>
+  <div class="cp-layout">
+    <aside class="cp-sidebar" id="customer-sidebar"></aside>
+    <main class="cp-main">
+      <h1 class="cp-page-title">My Addresses</h1>
+      <p class="cp-page-subtitle">Save your home, office and other addresses for quick booking. These addresses will be available when you book a service.</p>
+
+      <!-- Saved addresses display -->
+      <div class="cp-card">
+        <div class="cp-card-title"><i class="fa-solid fa-map-pin"></i> Saved Addresses</div>
+        <div class="addr-list" id="addr-list-display">
+          <div class="addr-empty"><i class="fa-regular fa-map" style="font-size:1.8rem;display:block;margin-bottom:8px;"></i>No addresses saved yet.</div>
+        </div>
+      </div>
+
+      <!-- Add / edit addresses -->
+      <div class="cp-card">
+        <div class="cp-card-title"><i class="fa-solid fa-pen-to-square"></i> Add / Update Addresses</div>
+        <form id="addr-form" novalidate>
+          <div class="cp-form-group">
+            <label for="addr-primary">Primary Address</label>
+            <input type="text" id="addr-primary" placeholder="e.g. 12 MG Road, Apartment 4B, Bangalore" />
+          </div>
+          <div class="cp-form-group">
+            <label for="addr-list">Other Addresses</label>
+            <textarea id="addr-list" placeholder="Office — Tech Park, Whitefield&#10;Parents — 45 Gandhi Nagar"></textarea>
+            <small class="hint">Enter one address per line. Prefix with a label like "Home —" or "Office —" for clarity.</small>
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="submit" class="cp-btn-primary" id="addr-save-btn">
+              <i class="fa-solid fa-floppy-disk"></i> Save Addresses
+            </button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/customer-portal.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      document.querySelectorAll('[data-logout]').forEach(b => b.addEventListener('click', () => window.HKP?.logout?.()));
+
+      let userId = null;
+
+      if (window.db) {
+        const { data: { session } } = await window.db.auth.getSession();
+        if (!session?.user) { window.location.replace('../auth.html'); return; }
+        userId = session.user.id;
+      } else {
+        const cached = window.HKP?.getUser();
+        if (!cached) { window.location.replace('../auth.html'); return; }
+        userId = cached.uid || cached.id;
+      }
+
+      function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+      function loadAddresses() {
+        const raw = localStorage.getItem(`cleanora_addresses_${userId}`);
+        return raw ? JSON.parse(raw) : [];
+      }
+
+      function renderAddressDisplay(addresses) {
+        const container = document.getElementById('addr-list-display');
+        if (!addresses || !addresses.length) {
+          container.innerHTML = `<div class="addr-empty"><i class="fa-regular fa-map" style="font-size:1.8rem;display:block;margin-bottom:8px;color:#c8d9e6;"></i>No addresses saved yet. Add one below!</div>`;
+          return;
+        }
+        const icons = ['fa-house', 'fa-building', 'fa-location-dot', 'fa-star', 'fa-map-pin'];
+        container.innerHTML = addresses.map((addr, i) => {
+          const parts = addr.split(' — ');
+          const label = parts.length > 1 ? parts[0] : (i === 0 ? 'Primary' : `Address ${i+1}`);
+          const addrText = parts.length > 1 ? parts.slice(1).join(' — ') : addr;
+          return `<div class="addr-item">
+            <div class="addr-item-ico"><i class="fa-solid ${icons[i % icons.length]}"></i></div>
+            <div>
+              <div class="addr-item-text">${esc(addrText)}</div>
+              <div class="addr-item-label">${esc(label)}</div>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      // Load saved addresses
+      const saved = loadAddresses();
+      renderAddressDisplay(saved);
+
+      // Populate form
+      if (saved.length > 0) {
+        document.getElementById('addr-primary').value = saved[0];
+        if (saved.length > 1) {
+          document.getElementById('addr-list').value = saved.slice(1).join('\n');
+        }
+      }
+
+      // Also check Supabase profile for any saved
+      if (window.db && userId) {
+        try {
+          const { data: profile } = await window.db.from('profiles')
+            .select('saved_addresses').eq('id', userId).single();
+          if (profile?.saved_addresses && Array.isArray(profile.saved_addresses) && profile.saved_addresses.length > 0) {
+            const merged = profile.saved_addresses;
+            localStorage.setItem(`cleanora_addresses_${userId}`, JSON.stringify(merged));
+            renderAddressDisplay(merged);
+            if (merged.length > 0) document.getElementById('addr-primary').value = merged[0];
+            if (merged.length > 1) document.getElementById('addr-list').value = merged.slice(1).join('\n');
+          }
+        } catch (e) { /* column may not exist */ }
+      }
+
+      // Save
+      document.getElementById('addr-form')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const btn = document.getElementById('addr-save-btn');
+        const primary = document.getElementById('addr-primary').value.trim();
+        const others  = (document.getElementById('addr-list').value || '').split('\n')
+          .map(s => s.trim()).filter(Boolean);
+        const all = primary ? [primary, ...others.filter(a => a !== primary)] : others;
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving…';
+
+        localStorage.setItem(`cleanora_addresses_${userId}`, JSON.stringify(all));
+
+        if (window.db && userId) {
+          try {
+            await window.db.from('profiles')
+              .update({ saved_addresses: all, updated_at: new Date().toISOString() })
+              .eq('id', userId);
+          } catch (e) { /* column may not exist in older schemas */ }
+        }
+
+        renderAddressDisplay(all);
+        window.HKP?.showToast?.('Addresses saved!', 'success');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Addresses';
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Admin Customer Management</title>
+  <meta name="hkp-required-role" content="admin" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+  <link rel="stylesheet" href="../css/startup-theme.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body style="background:#F3FAF9;">
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="../index.html" class="logo"><span class="logo-mark">C</span> Cleanora Admin</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="dashboard.html">Dashboard</a>
+        <a class="active" href="customers.html">Customers</a>
+        <a href="agents.html">Agents</a>
+        <a href="bookings.html">Bookings</a>
+        <a href="services.html">Services</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-primary mobile-toggle" aria-label="Menu">☰</button>
+        <button class="btn btn-outline" data-logout>Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container admin-layout">
+      <aside class="admin-sidebar">
+        <h3>Admin Panel</h3>
+        <a href="dashboard.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+        <a class="active" href="customers.html"><i class="fa-solid fa-users"></i> Customers</a>
+        <a href="agents.html"><i class="fa-solid fa-user-gear"></i> Agents</a>
+        <a href="bookings.html"><i class="fa-solid fa-calendar-days"></i> Bookings</a>
+        <a href="services.html"><i class="fa-solid fa-list-check"></i> Services</a>
+        <a href="availability.html"><i class="fa-regular fa-clock"></i> Agent Availability</a>
+        <a href="revenue.html"><i class="fa-solid fa-coins"></i> Payments &amp; Revenue</a>
+        <a href="reports.html"><i class="fa-solid fa-chart-pie"></i> Reports</a>
+        <a href="profile.html"><i class="fa-solid fa-user-shield"></i> Profile</a>
+        <a href="#" data-logout><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </aside>
+
+      <div>
+        <div class="section-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h2>Customer Management</h2>
+            <p>View registered customers, contact details, booking history, and manage account status.</p>
+          </div>
+          <input type="text" id="cust-search-input" placeholder="Search name, email, or mobile..." style="padding:10px 14px;border:1px solid #E1ECEF;border-radius:10px;min-width:250px;background:#fff;font-family:inherit;" />
+        </div>
+
+        <div class="panel table-wrap" style="background:#fff;border:1px solid #E1ECEF;border-radius:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer Name</th>
+                <th>Email &amp; Mobile</th>
+                <th>Registered Date</th>
+                <th>Bookings</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-customers-tbody">
+              <tr><td colspan="6" style="text-align:center;padding:24px;">Loading customers from Supabase...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Customer Booking History Modal -->
+  <div id="cust-history-modal" style="display:none;position:fixed;inset:0;background:rgba(20,45,74,0.65);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+    <div style="background:#fff;border-radius:16px;width:100%;max-width:640px;max-height:85vh;overflow-y:auto;padding:24px;box-shadow:0 20px 40px rgba(0,0,0,0.25);">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #E1ECEF;padding-bottom:10px;margin-bottom:14px;">
+        <h3 style="margin:0;color:#142D4A;" id="cust-modal-title">Customer Booking History</h3>
+        <button type="button" id="cust-modal-close" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:#607D9B;">&times;</button>
+      </div>
+      <div id="cust-history-body">Loading...</div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const tbody = document.getElementById('admin-customers-tbody');
+      const searchInput = document.getElementById('cust-search-input');
+      const modal = document.getElementById('cust-history-modal');
+      const modalTitle = document.getElementById('cust-modal-title');
+      const modalBody = document.getElementById('cust-history-body');
+      let allCustomers = [];
+      let allBookings = [];
+
+      const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      document.getElementById('cust-modal-close')?.addEventListener('click', () => { modal.style.display = 'none'; });
+      modal?.addEventListener('click', e => { if (e.target === modal) modal.style.display = 'none'; });
+
+      async function loadCustomers() {
+        try {
+          const [{ data: custs, error: cErr }, { data: bks }] = await Promise.all([
+            window.db.from('profiles').select('*').eq('role', 'customer').order('created_at', { ascending: false }),
+            window.db.from('bookings').select('*').order('created_at', { ascending: false })
+          ]);
+          if (cErr) throw cErr;
+          allCustomers = custs || [];
+          allBookings = bks || [];
+          renderTable();
+        } catch (err) {
+          console.error(err);
+          tbody.innerHTML = `<tr><td colspan="6" style="color:#DC2626;padding:24px;text-align:center;">Error loading customers: ${esc(err.message)}</td></tr>`;
+        }
+      }
+
+      function renderTable() {
+        const q = (searchInput?.value || '').trim().toLowerCase();
+        const filtered = allCustomers.filter(c => {
+          if (!q) return true;
+          return (c.full_name || '').toLowerCase().includes(q)
+            || (c.email || '').toLowerCase().includes(q)
+            || (c.phone || '').toLowerCase().includes(q);
+        });
+
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:28px;color:#607D9B;">No customers found.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(c => {
+          const count = allBookings.filter(b => b.customer_id === c.id).length;
+          const isActive = c.account_status !== 'inactive';
+          const regDate = c.created_at ? new Date(c.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+          return `
+            <tr>
+              <td><strong>${esc(c.full_name || 'Customer')}</strong></td>
+              <td>
+                <div>${esc(c.email || '—')}</div>
+                <small style="color:#607D9B;"><i class="fa-solid fa-phone"></i> ${esc(c.phone || 'Not provided')}</small>
+              </td>
+              <td>${esc(regDate)}</td>
+              <td><strong>${count}</strong> booking${count === 1 ? '' : 's'}</td>
+              <td>
+                <span class="badge ${isActive ? 'success' : 'danger'}" style="background:${isActive ? '#F0FDF4' : '#FEF2F2'};color:${isActive ? '#16A34A' : '#DC2626'};padding:4px 10px;border-radius:99px;font-weight:700;">
+                  ${isActive ? 'Active' : 'Inactive'}
+                </span>
+              </td>
+              <td style="white-space:nowrap;">
+                <button type="button" class="btn btn-outline btn-xs" onclick="viewCustomerBookings('${esc(c.id)}')">History (${count})</button>
+                <button type="button" class="btn btn-xs ${isActive ? 'btn-outline' : 'btn-primary'}" style="${isActive ? 'border-color:#DC2626;color:#DC2626;' : 'background:#0D9F91;border-color:#0D9F91;'}" onclick="toggleCustomerStatus('${esc(c.id)}', ${isActive})">
+                  ${isActive ? 'Deactivate' : 'Activate'}
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      window.viewCustomerBookings = (custId) => {
+        const cust = allCustomers.find(c => c.id === custId);
+        const list = allBookings.filter(b => b.customer_id === custId);
+        modalTitle.textContent = `Bookings — ${cust?.full_name || 'Customer'}`;
+        modalBody.innerHTML = list.length ? list.map(b => {
+          const st = window.HKP.normalizeBookingStatus(b);
+          const amt = window.HKP.getBookingAmount(b);
+          return `
+            <div style="border:1px solid #E1ECEF;border-radius:10px;padding:12px;margin-bottom:10px;background:#F3FAF9;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <strong>#${esc(b.booking_number || b.id.slice(0, 8))}</strong>
+                ${window.HKP.renderBookingStatusBadge(st)}
+              </div>
+              <div style="font-size:0.9rem;color:#142D4A;font-weight:600;">${esc(window.HKP.getBookingServiceTitle(b))}</div>
+              <div style="font-size:0.82rem;color:#607D9B;margin-top:4px;">Date: ${esc(b.booking_date || '—')} • ${esc(b.booking_time || '—')} • Amount: <strong>₹${Number(amt).toLocaleString('en-IN')}</strong></div>
+            </div>
+          `;
+        }).join('') : '<p style="color:#607D9B;">This customer has not placed any bookings yet.</p>';
+        modal.style.display = 'flex';
+      };
+
+      window.toggleCustomerStatus = async (custId, currentlyActive) => {
+        const nextStatus = currentlyActive ? 'inactive' : 'active';
+        if (!confirm(`${currentlyActive ? 'Deactivate' : 'Activate'} this customer account?`)) return;
+        try {
+          const { error } = await window.db.from('profiles')
+            .update({ account_status: nextStatus, updated_at: new Date().toISOString() })
+            .eq('id', custId);
+          if (error) throw error;
+          window.HKP?.showToast?.(`Customer account marked ${nextStatus}.`, 'success');
+          await loadCustomers();
+        } catch (err) {
+          alert('Could not update customer status: ' + err.message + '\n(Run supabase/slot-booking-migration.sql if account_status column is not yet added.)');
+        }
+      };
+
+      searchInput?.addEventListener('input', renderTable);
+      window.addEventListener('hkp:auth-ready', loadCustomers);
+    });
+  </script>
+</body>
+</html>

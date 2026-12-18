@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Admin Agent Availability</title>
+  <meta name="hkp-required-role" content="admin" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+  <link rel="stylesheet" href="../css/startup-theme.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    .avail-grid { display: grid; gap: 16px; }
+    .avail-agent-card { background: #fff; border: 1px solid #E1ECEF; border-radius: 14px; padding: 20px; }
+    .avail-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid #E1ECEF; padding-bottom: 12px; margin-bottom: 14px; }
+    .slot-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; margin: 3px 4px 3px 0; }
+    .slot-free { background: #e6f6f5; color: #087F74; border: 1px solid #a5e4df; }
+    .slot-booked { background: #ffeaea; color: #c0392b; border: 1px solid #f5c2c2; }
+    .slot-pending { background: #fff7e6; color: #b7791f; border: 1px solid #f7d98b; }
+    .day-pill { display: inline-block; padding: 4px 9px; border-radius: 8px; background: #F3FAF9; border: 1px solid #E1ECEF; font-size: 0.78rem; font-weight: 600; color: #142D4A; margin: 2px 3px 2px 0; }
+  </style>
+</head>
+<body style="background:#F3FAF9;">
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="../index.html" class="logo"><span class="logo-mark">C</span> Cleanora Admin</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="customers.html">Customers</a>
+        <a href="agents.html">Agents</a>
+        <a href="bookings.html">Bookings</a>
+        <a href="services.html">Services</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-primary mobile-toggle" aria-label="Menu">☰</button>
+        <button class="btn btn-outline" data-logout>Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container admin-layout">
+      <aside class="admin-sidebar">
+        <h3>Admin Panel</h3>
+        <a href="dashboard.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+        <a href="customers.html"><i class="fa-solid fa-users"></i> Customers</a>
+        <a href="agents.html"><i class="fa-solid fa-user-gear"></i> Agents</a>
+        <a href="bookings.html"><i class="fa-solid fa-calendar-days"></i> Bookings</a>
+        <a href="services.html"><i class="fa-solid fa-list-check"></i> Services</a>
+        <a class="active" href="availability.html"><i class="fa-regular fa-clock"></i> Agent Availability</a>
+        <a href="revenue.html"><i class="fa-solid fa-coins"></i> Payments &amp; Revenue</a>
+        <a href="reports.html"><i class="fa-solid fa-chart-pie"></i> Reports</a>
+        <a href="profile.html"><i class="fa-solid fa-user-shield"></i> Profile</a>
+        <a href="#" data-logout><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </aside>
+
+      <div>
+        <div class="section-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h2>Agent Availability Management</h2>
+            <p>Inspect working days, working hours, available slots, booked slots, and pending booking requests per agent.</p>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <label for="avail-date-picker" style="font-weight:600;color:#142D4A;font-size:0.9rem;">Inspect Date:</label>
+            <input type="date" id="avail-date-picker" style="padding:10px 14px;border:1px solid #E1ECEF;border-radius:10px;background:#fff;font-family:inherit;color:#142D4A;" />
+            <input type="text" id="avail-agent-search" placeholder="Search agent..." style="padding:10px 14px;border:1px solid #E1ECEF;border-radius:10px;background:#fff;font-family:inherit;" />
+          </div>
+        </div>
+
+        <div class="avail-grid" id="admin-availability-list">
+          <div class="avail-agent-card" style="text-align:center;color:#607D9B;">Loading agent availability from Supabase...</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script src="../js/common.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const listEl = document.getElementById('admin-availability-list');
+      const datePicker = document.getElementById('avail-date-picker');
+      const searchInput = document.getElementById('avail-agent-search');
+
+      const todayIso = new Date().toISOString().split('T')[0];
+      if (datePicker) datePicker.value = todayIso;
+
+      let agents = [];
+      let availRows = [];
+      let bookings = [];
+
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+      function getDayName(dateStr) {
+        if (!dateStr) return '';
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, (m || 1) - 1, d || 1);
+        return dayNames[dt.getDay()] || '';
+      }
+
+      async function loadAvailability() {
+        if (!window.db) return;
+        listEl.innerHTML = '<div class="avail-agent-card" style="text-align:center;color:#607D9B;">Loading agent availability from Supabase...</div>';
+        try {
+          const [profRes, availRes, bookRes] = await Promise.all([
+            window.db.from('profiles').select('*').eq('role', 'agent').order('full_name'),
+            window.db.from('agent_availability').select('*'),
+            window.db.from('bookings').select('*').order('booking_date', { ascending: true })
+          ]);
+          if (profRes.error) throw profRes.error;
+          agents = profRes.data || [];
+          availRows = availRes.error ? [] : (availRes.data || []);
+          bookings = bookRes.error ? [] : (bookRes.data || []);
+          render();
+        } catch (err) {
+          console.error('[Cleanora Admin Availability]', err);
+          listEl.innerHTML = `<div class="avail-agent-card" style="color:#c0392b;">Failed to load availability: ${esc(err.message)}</div>`;
+        }
+      }
+
+      function render() {
+        const selectedDate = datePicker.value || todayIso;
+        const selectedDayName = getDayName(selectedDate);
+        const q = (searchInput.value || '').trim().toLowerCase();
+
+        const filtered = agents.filter(a => {
+          if (!q) return true;
+          return `${a.full_name || ''} ${a.email || ''} ${a.phone || ''}`.toLowerCase().includes(q);
+        });
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="avail-agent-card" style="text-align:center;color:#607D9B;">No agents found.</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(agent => {
+          const av = availRows.find(r => r.agent_id === agent.id);
+          const workingDays = av?.working_days || ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+          const workingHours = av?.working_hours || `${av?.start_time || '09:00 AM'} - ${av?.end_time || '06:00 PM'}`;
+          const configuredSlots = (av?.time_slots && av.time_slots.length)
+            ? av.time_slots
+            : (window.HKP?.AVAILABLE_TIME_SLOTS || ['09:00 AM', '11:00 AM', '02:00 PM', '04:00 PM']);
+
+          const agentBookings = bookings.filter(b => b.agent_id === agent.id);
+          const dateBookings = agentBookings.filter(b => b.booking_date === selectedDate);
+
+          const bookedSlotSet = new Set();
+          const pendingRequests = [];
+          const confirmedOnDate = [];
+
+          agentBookings.forEach(b => {
+            const st = window.HKP.normalizeBookingStatus(b);
+            if (st === 'Pending Confirmation') {
+              pendingRequests.push(b);
+            }
+          });
+
+          dateBookings.forEach(b => {
+            const st = window.HKP.normalizeBookingStatus(b);
+            const normSlot = window.HKP.normalizeTimeSlotLabel(b.booking_time);
+            if (st === 'Confirmed' || st === 'In Progress') {
+              bookedSlotSet.add(normSlot);
+              confirmedOnDate.push(b);
+            }
+          });
+
+          const worksOnSelectedDay = workingDays.some(d => d.toLowerCase() === selectedDayName.toLowerCase());
+          const availableSlots = worksOnSelectedDay
+            ? configuredSlots.filter(s => !bookedSlotSet.has(window.HKP.normalizeTimeSlotLabel(s)))
+            : [];
+
+          const isAccountActive = agent.account_status !== 'inactive';
+
+          return `
+            <div class="avail-agent-card">
+              <div class="avail-card-head">
+                <div>
+                  <h3 style="margin:0;color:#142D4A;">${esc(agent.full_name || 'Housekeeping Agent')}</h3>
+                  <div style="font-size:0.85rem;color:#607D9B;margin-top:3px;">
+                    ${esc(agent.email || '')} ${agent.phone ? '• ' + esc(agent.phone) : ''}
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <span class="badge" style="background:${worksOnSelectedDay ? '#e6f6f5' : '#ffeaea'};color:${worksOnSelectedDay ? '#087F74' : '#c0392b'};">
+                    ${selectedDayName}: ${worksOnSelectedDay ? 'Working' : 'Off Day'}
+                  </span>
+                  <span class="badge" style="background:${isAccountActive ? '#e6f6f5' : '#ffeaea'};color:${isAccountActive ? '#087F74' : '#c0392b'};">
+                    ${isAccountActive ? 'Active' : 'Inactive'}
+                  </span>
+                </div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
+                <div>
+                  <div style="font-size:0.78rem;font-weight:700;color:#607D9B;text-transform:uppercase;margin-bottom:6px;">Working Days</div>
+                  <div>${workingDays.map(d => `<span class="day-pill">${esc(d)}</span>`).join('')}</div>
+                  <div style="font-size:0.78rem;font-weight:700;color:#607D9B;text-transform:uppercase;margin:10px 0 4px;">Working Hours</div>
+                  <div style="font-weight:600;color:#142D4A;font-size:0.9rem;">${esc(workingHours)}</div>
+                </div>
+
+                <div>
+                  <div style="font-size:0.78rem;font-weight:700;color:#607D9B;text-transform:uppercase;margin-bottom:6px;">Available Slots (${esc(selectedDate)})</div>
+                  <div>
+                    ${!worksOnSelectedDay
+                      ? '<span style="font-size:0.85rem;color:#607D9B;">Agent is off on ' + esc(selectedDayName) + '.</span>'
+                      : (availableSlots.length
+                          ? availableSlots.map(s => `<span class="slot-chip slot-free"><i class="fa-regular fa-circle-check"></i> ${esc(s)}</span>`).join('')
+                          : '<span style="font-size:0.85rem;color:#c0392b;">No open slots on this date.</span>')}
+                  </div>
+                </div>
+
+                <div>
+                  <div style="font-size:0.78rem;font-weight:700;color:#607D9B;text-transform:uppercase;margin-bottom:6px;">Booked Slots (${esc(selectedDate)})</div>
+                  <div>
+                    ${confirmedOnDate.length
+                      ? confirmedOnDate.map(b => `<span class="slot-chip slot-booked"><i class="fa-solid fa-lock"></i> ${esc(b.booking_time)} (#${esc(b.booking_number || b.id.slice(0, 6))})</span>`).join('')
+                      : '<span style="font-size:0.85rem;color:#607D9B;">No booked slots on this date.</span>'}
+                  </div>
+                  <div style="font-size:0.78rem;font-weight:700;color:#607D9B;text-transform:uppercase;margin:10px 0 4px;">Pending Booking Requests (${pendingRequests.length})</div>
+                  <div>
+                    ${pendingRequests.length
+                      ? pendingRequests.slice(0, 4).map(b => `<span class="slot-chip slot-pending">${esc(b.booking_date)} @ ${esc(b.booking_time)}</span>`).join('')
+                      : '<span style="font-size:0.85rem;color:#607D9B;">None pending.</span>'}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      datePicker?.addEventListener('change', render);
+      searchInput?.addEventListener('input', render);
+      window.addEventListener('hkp:auth-ready', loadAvailability);
+    });
+  </script>
+</body>
+</html>

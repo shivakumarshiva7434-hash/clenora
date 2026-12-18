@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | My Bookings</title>
+  <meta name="description" content="View and manage all your Cleanora home service bookings in one place." />
+  <meta name="hkp-required-role" content="customer" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/customer.css" />
+  <link rel="stylesheet" href="../css/customer-dashboard-extra.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body.cust-page { font-family: 'Inter', system-ui, sans-serif; background: #F3FAF9; color: #142D4A; min-height: 100vh; }
+    .cp-topbar { background: #fff; height: 66px; border-bottom: 1px solid #E1ECEF; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; position: sticky; top: 0; z-index: 100; }
+    .cp-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: 'Poppins', sans-serif; font-size: 1.25rem; font-weight: 800; color: #142D4A; }
+    .cp-logo .lm { width: 34px; height: 34px; background: linear-gradient(135deg, #0D9F91, #087F74); color: #fff; border-radius: 9px; display: grid; place-items: center; font-size: 1rem; font-weight: 900; }
+    .cp-logout-btn { padding: 7px 16px; background: transparent; border: 1px solid #E1ECEF; border-radius: 8px; color: #607D9B; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .cp-logout-btn:hover { border-color: #ef4444; color: #ef4444; }
+    .cp-layout { display: grid; grid-template-columns: 248px 1fr; min-height: calc(100vh - 66px); }
+    .cp-sidebar { background: #142D4A; padding: 20px 12px; position: sticky; top: 66px; min-height: calc(100vh - 66px); }
+    .cp-main { padding: 28px 30px; }
+    .cp-page-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+    .cp-page-title { font-family: 'Poppins', sans-serif; font-size: 1.5rem; font-weight: 700; color: #142D4A; }
+    .cp-book-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 20px; background: linear-gradient(135deg, #0D9F91, #087F74); color: #fff; font-size: 0.88rem; font-weight: 600; border-radius: 9px; text-decoration: none; box-shadow: 0 4px 14px rgba(13,159,145,0.3); transition: all 0.2s; }
+    .cp-book-btn:hover { transform: translateY(-1px); }
+    /* Filter */
+    .cp-filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .cp-filter-btn { padding: 7px 16px; border: 1px solid #E1ECEF; border-radius: 20px; background: #fff; color: #607D9B; font-size: 0.83rem; font-weight: 600; cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block; }
+    .cp-filter-btn:hover, .cp-filter-btn.active { background: #0D9F91; border-color: #0D9F91; color: #fff; }
+    /* Table card */
+    .cp-card { background: #fff; border: 1px solid #E1ECEF; border-radius: 16px; box-shadow: 0 2px 10px rgba(20,45,74,0.04); overflow: hidden; }
+    .cp-table-wrap { overflow-x: auto; }
+    .cp-table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    .cp-table th { background: #F3FAF9; color: #607D9B; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 12px 16px; text-align: left; border-bottom: 1px solid #E1ECEF; white-space: nowrap; }
+    .cp-table td { padding: 14px 16px; border-bottom: 1px solid #F3FAF9; color: #142D4A; vertical-align: middle; }
+    .cp-table tr:last-child td { border-bottom: none; }
+    .cp-table tr:hover td { background: #F9FDFC; }
+    /* Status badges: Pending=Orange, Confirmed=Green, Rejected=Red, Completed=Blue, Cancelled=Grey */
+    .sb { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px; font-size: 0.73rem; font-weight: 700; white-space: nowrap; }
+    .sb-pending     { background: #FFF7ED; color: #EA580C; border: 1px solid #FDBA74; }
+    .sb-confirmed   { background: #F0FDF4; color: #16A34A; border: 1px solid #BBF7D0; }
+    .sb-assigned    { background: #FFF7ED; color: #EA580C; border: 1px solid #FDBA74; }
+    .sb-in-progress { background: #E6F6F5; color: #0D9F91; border: 1px solid #A5E4DF; }
+    .sb-completed   { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
+    .sb-cancelled   { background: #F1F5F9; color: #64748B; border: 1px solid #CBD5E1; }
+    .sb-rejected    { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+    /* Action buttons */
+    .cp-action-btn { padding: 5px 12px; background: transparent; border: 1px solid #E1ECEF; border-radius: 7px; color: #607D9B; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.2s; margin-right: 6px; }
+    .cp-action-btn:hover { border-color: #0D9F91; color: #0D9F91; }
+    .cp-cancel-btn { color: #ef4444; border-color: #fca5a5; }
+    .cp-cancel-btn:hover { background: #fef2f2; border-color: #ef4444; }
+    /* Empty state */
+    .cp-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 50px 20px; text-align: center; }
+    .cp-empty i { font-size: 2.8rem; color: #c8d9e6; margin-bottom: 14px; }
+    .cp-empty h3 { font-size: 1.1rem; font-weight: 700; color: #142D4A; margin-bottom: 6px; }
+    .cp-empty p { color: #607D9B; font-size: 0.88rem; margin-bottom: 18px; }
+    .cp-empty-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 20px; background: linear-gradient(135deg, #0D9F91, #087F74); color: #fff; font-size: 0.88rem; font-weight: 600; border-radius: 9px; text-decoration: none; }
+    /* Loading */
+    .cp-loading { padding: 40px; text-align: center; color: #94a3b8; }
+    .cp-loading i { font-size: 1.8rem; display: block; margin-bottom: 10px; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .cp-service-icon { width: 32px; height: 32px; border-radius: 8px; background: #e6f6f5; color: #0D9F91; display: inline-grid; place-items: center; font-size: 0.95rem; margin-right: 8px; vertical-align: middle; }
+    @media (max-width: 900px) { .cp-layout { grid-template-columns: 1fr; } .cp-sidebar { display: none; } .cp-main { padding: 20px 16px; } }
+  </style>
+</head>
+<body class="cust-page">
+  <header class="cp-topbar">
+    <a href="../index.html" class="cp-logo"><div class="lm">C</div><span>Cleanora</span></a>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <a href="dashboard.html" style="display:flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid #E1ECEF;border-radius:8px;color:#607D9B;font-size:0.85rem;font-weight:600;text-decoration:none;transition:all 0.2s;" onmouseover="this.style.borderColor='#0D9F91';this.style.color='#0D9F91'" onmouseout="this.style.borderColor='#E1ECEF';this.style.color='#607D9B'">
+        <i class="fa-solid fa-house"></i> Dashboard
+      </a>
+      <button class="cp-logout-btn" data-logout type="button"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+    </div>
+  </header>
+  <div class="cp-layout" style="display:block;">
+    <main class="cp-main">
+      <div class="cp-page-head">
+        <h1 class="cp-page-title">My Bookings</h1>
+        <a href="book-service.html" class="cp-book-btn">
+          <i class="fa-solid fa-plus"></i> Book a Service
+        </a>
+      </div>
+
+      <div class="cp-filter-bar" id="booking-filter-bar">
+        <a href="#" class="cp-filter-btn active" data-bk-filter="all">All</a>
+        <a href="#" class="cp-filter-btn" data-bk-filter="pending">Pending Bookings</a>
+        <a href="#" class="cp-filter-btn" data-bk-filter="confirmed">Confirmed Bookings</a>
+        <a href="#" class="cp-filter-btn" data-bk-filter="rejected">Rejected Bookings</a>
+        <a href="#" class="cp-filter-btn" data-bk-filter="completed">Completed</a>
+        <a href="#" class="cp-filter-btn" data-bk-filter="cancelled">Cancelled</a>
+      </div>
+
+      <div class="cp-card">
+        <div class="cp-table-wrap">
+          <table class="cp-table" role="table">
+            <thead>
+              <tr>
+                <th>Booking ID</th>
+                <th>Service</th>
+                <th>Date & Time</th>
+                <th>Address</th>
+                <th>Agent</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="customer-bookings-tbody">
+              <tr><td colspan="8"><div class="cp-loading"><i class="fa-solid fa-spinner"></i>Loading bookings…</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script src="../js/customer-portal.js"></script>
+  <script>
+    // Wait for auth guard before fetching bookings
+    let _bkUserId = null;
+    window.addEventListener('hkp:auth-ready', function(e) {
+      _bkUserId = e.detail.user.id;
+    });
+    document.addEventListener('DOMContentLoaded', async () => {
+      document.querySelectorAll('[data-logout]').forEach(b => b.addEventListener('click', () => window.HKP?.logout?.()));
+
+      const tbody = document.getElementById('customer-bookings-tbody');
+      if (!tbody) return;
+
+      const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+      function statusBadgeCls(status) {
+        const norm = window.HKP?.normalizeBookingStatus ? window.HKP.normalizeBookingStatus({ booking_status: status }) : String(status || '');
+        if (norm === 'Pending Confirmation') return 'sb-pending';
+        if (norm === 'Confirmed') return 'sb-confirmed';
+        if (norm === 'Rejected') return 'sb-rejected';
+        if (norm === 'In Progress') return 'sb-in-progress';
+        if (norm === 'Completed') return 'sb-completed';
+        if (norm === 'Cancelled') return 'sb-cancelled';
+        return 'sb-pending';
+      }
+
+      if (!window.db) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#94a3b8;">Supabase not configured.</td></tr>';
+        return;
+      }
+
+      // Wait for auth-guard to set the user ID, then proceed
+      async function getAuthUserId() {
+        if (_bkUserId) return _bkUserId;
+        // Fallback: get auth session directly
+        const { data: { session } } = await window.db.auth.getSession();
+        if (!session?.user) { window.location.replace('../auth.html'); return null; }
+        return session.user.id;
+      }
+
+      const userId = await getAuthUserId();
+      if (!userId) return;
+
+      let allBookings = [];
+      let activeFilter = 'all';
+
+      function applyFilter(bookings) {
+        if (activeFilter === 'all') return bookings;
+        if (activeFilter === 'pending')   return bookings.filter(b => window.HKP.normalizeBookingStatus(b) === 'Pending Confirmation');
+        if (activeFilter === 'confirmed') return bookings.filter(b => window.HKP.normalizeBookingStatus(b) === 'Confirmed');
+        if (activeFilter === 'rejected')  return bookings.filter(b => window.HKP.normalizeBookingStatus(b) === 'Rejected');
+        if (activeFilter === 'upcoming')  return bookings.filter(b => window.HKP.isBookingUpcoming(b));
+        if (activeFilter === 'active')    return bookings.filter(b => window.HKP.isBookingActive(b));
+        if (activeFilter === 'completed') return bookings.filter(b => window.HKP.isBookingCompleted(b));
+        if (activeFilter === 'cancelled') return bookings.filter(b => window.HKP.isBookingCancelled(b));
+        return bookings;
+      }
+
+      function getCatIcon(cat) {
+        const c = String(cat || '').toLowerCase();
+        if (c.includes('clean'))  return 'fa-broom';
+        if (c.includes('garden')) return 'fa-leaf';
+        if (c.includes('laundry')) return 'fa-shirt';
+        if (c.includes('shift') || c.includes('moving')) return 'fa-truck-moving';
+        return 'fa-broom';
+      }
+
+      function render() {
+        const filtered = applyFilter(allBookings);
+        if (!filtered.length) {
+          const isAll = activeFilter === 'all';
+          tbody.innerHTML = `<tr><td colspan="8"><div class="cp-empty">
+            <i class="fa-regular fa-calendar-xmark"></i>
+            <h3>${isAll ? "You haven't booked any services yet." : `No ${activeFilter} bookings found.`}</h3>
+            <p>${isAll ? "Book your first service and it will appear here." : "Try a different filter."}</p>
+            ${isAll ? '<a href="book-service.html" class="cp-empty-btn"><i class="fa-solid fa-plus"></i> Book Your First Service</a>' : ''}
+          </div></td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(b => {
+          const svcList = window.HKP.getBookingServicesArray ? window.HKP.getBookingServicesArray(b) : [];
+          const catsList = window.HKP.getBookingCategories ? window.HKP.getBookingCategories(b) : [];
+          const title  = window.HKP.getBookingServiceTitle(b);
+          const status = window.HKP.normalizeBookingStatus(b);
+          const badgeCls = statusBadgeCls(status);
+          const dateStr = b.booking_date ? new Date(b.booking_date).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) : '—';
+          const timeStr = b.booking_time || '—';
+          const amount  = Number(window.HKP.getBookingAmount(b));
+          const agent   = b.agent_name || (b.agent_id ? 'Assigned' : '—');
+          const addr    = (b.address || '—').substring(0, 30) + (b.address?.length > 30 ? '…' : '');
+          const canCancel = status === 'Pending Confirmation' || status === 'Confirmed';
+          const bookId  = b.id || '';
+          const icon    = getCatIcon(b.service_category || b.service_name);
+          const statusText = status === 'Pending Confirmation' ? 'Pending Agent Confirmation' : status;
+          const multiHtml = svcList.length > 1
+            ? `<div style="font-size:0.76rem;color:#142D4A;margin-top:4px;line-height:1.4;">${svcList.map(s => `• ${esc(s.name)}`).join('<br>')}<div style="color:#0D9F91;font-weight:700;">Total Services: ${svcList.length}</div></div>`
+            : `<div style="font-size:0.76rem;color:#607D9B;">${esc(catsList.join(', ') || b.service_category || b.service_name || '')}</div>`;
+          return `<tr>
+            <td><strong style="color:#0D9F91;">${esc(b.booking_number || bookId.substring(0,8).toUpperCase())}</strong></td>
+            <td>
+              <div style="display:flex;align-items:flex-start;gap:8px;">
+                <span class="cp-service-icon"><i class="fa-solid ${icon}"></i></span>
+                <div>
+                  <div style="font-weight:600;">${esc(title)}</div>
+                  ${multiHtml}
+                </div>
+              </div>
+            </td>
+            <td>
+              <div>${esc(dateStr)}</div>
+              <div style="font-size:0.76rem;color:#94a3b8;">${esc(timeStr)}</div>
+            </td>
+            <td style="max-width:160px;font-size:0.83rem;">${esc(addr)}</td>
+            <td>${esc(agent)}</td>
+            <td style="font-weight:700;">₹${amount.toLocaleString('en-IN')}</td>
+            <td><span class="sb ${badgeCls}">${esc(statusText)}</span></td>
+            <td style="white-space:nowrap;">
+              <a href="booking-details.html?id=${encodeURIComponent(bookId)}" class="cp-action-btn">View</a>
+              ${canCancel ? `<button type="button" class="cp-action-btn cp-cancel-btn" data-cancel="${esc(bookId)}">Cancel</button>` : ''}
+            </td>
+          </tr>`;
+        }).join('');
+
+        // Cancel handlers
+        tbody.querySelectorAll('[data-cancel]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            if (!confirm('Are you sure you want to cancel this booking?')) return;
+            try {
+              const { error } = await window.HKP.updateBookingSafe(btn.dataset.cancel, {
+                booking_status: 'Cancelled',
+                cancelled_at: new Date().toISOString(),
+                updated_at: new Date().toISOString()
+              }, q => q.eq('customer_id', userId));
+              if (error) throw error;
+              window.HKP?.showToast?.('Booking cancelled successfully.', 'success');
+            } catch (err) {
+              console.error(err);
+              window.HKP?.showToast?.('Failed to cancel booking.', 'error');
+            }
+          });
+        });
+      }
+
+      // Filter buttons
+      document.querySelectorAll('[data-bk-filter]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.preventDefault();
+          activeFilter = btn.dataset.bkFilter;
+          document.querySelectorAll('[data-bk-filter]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          render();
+        });
+      });
+
+      // Fetch + realtime
+      async function fetchAndRender() {
+        try {
+          const { data, error } = await window.db.from('bookings').select('*')
+            .eq('customer_id', userId).order('created_at', { ascending: false });
+          if (error) throw error;
+          allBookings = data || [];
+          if (window.HKP?.hydrateBookingServices) await window.HKP.hydrateBookingServices(allBookings);
+          render();
+        } catch (err) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#ef4444;">Could not load bookings.</td></tr>';
+        }
+      }
+
+      await fetchAndRender();
+
+      const channel = window.db.channel('cust-bookings-rt')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings', filter: `customer_id=eq.${userId}` }, fetchAndRender)
+        .subscribe();
+      window.HKP?.registerRealtimeChannel?.(channel);
+    });
+  </script>
+</body>
+</html>

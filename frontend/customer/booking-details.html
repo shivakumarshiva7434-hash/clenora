@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Booking Details</title>
+  <meta name="description" content="View complete details and track the status of your Cleanora service booking." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/customer.css" />
+  <link rel="stylesheet" href="../css/customer-dashboard-extra.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body.cust-page { font-family: 'Inter', system-ui, sans-serif; background: #F3FAF9; color: #142D4A; min-height: 100vh; }
+    .cp-topbar { background: #fff; height: 66px; border-bottom: 1px solid #E1ECEF; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; position: sticky; top: 0; z-index: 100; }
+    .cp-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: 'Poppins', sans-serif; font-size: 1.25rem; font-weight: 800; color: #142D4A; }
+    .cp-logo .lm { width: 34px; height: 34px; background: linear-gradient(135deg, #0D9F91, #087F74); color: #fff; border-radius: 9px; display: grid; place-items: center; font-size: 1rem; font-weight: 900; }
+    .cp-logout-btn { padding: 7px 16px; background: transparent; border: 1px solid #E1ECEF; border-radius: 8px; color: #607D9B; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .cp-logout-btn:hover { border-color: #ef4444; color: #ef4444; }
+    .cp-layout { display: grid; grid-template-columns: 248px 1fr; min-height: calc(100vh - 66px); }
+    .cp-sidebar { background: #142D4A; padding: 20px 12px; position: sticky; top: 66px; min-height: calc(100vh - 66px); }
+    .cp-main { padding: 28px 30px; max-width: 950px; }
+    .cp-back-link { display: inline-flex; align-items: center; gap: 7px; color: #607D9B; font-size: 0.88rem; font-weight: 600; text-decoration: none; margin-bottom: 20px; transition: color 0.2s; }
+    .cp-back-link:hover { color: #0D9F91; }
+    /* 2-col layout */
+    .bd-grid { display: grid; grid-template-columns: minmax(0,1.4fr) 380px; gap: 20px; }
+    /* Card */
+    .bd-card { background: #fff; border: 1px solid #E1ECEF; border-radius: 16px; padding: 24px; box-shadow: 0 2px 10px rgba(20,45,74,0.04); margin-bottom: 18px; }
+    .bd-card-title { font-family: 'Poppins', sans-serif; font-size: 1rem; font-weight: 700; color: #142D4A; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #F3FAF9; display: flex; align-items: center; gap: 8px; }
+    .bd-card-title i { color: #0D9F91; }
+    /* Meta rows */
+    .bd-meta-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #F3FAF9; gap: 16px; }
+    .bd-meta-row:last-child { border-bottom: none; }
+    .bd-meta-label { font-size: 0.82rem; color: #607D9B; font-weight: 500; flex-shrink: 0; }
+    .bd-meta-val { font-size: 0.88rem; font-weight: 600; color: #142D4A; text-align: right; }
+    /* Status badges */
+    .sb { display: inline-flex; align-items: center; padding: 3px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+    .sb-pending     { background: #FFF7ED; color: #c2410c; }
+    .sb-confirmed   { background: #EFF6FF; color: #1d4ed8; }
+    .sb-assigned    { background: #F0FDF4; color: #15803d; }
+    .sb-in-progress { background: #E0F2FE; color: #0369a1; }
+    .sb-completed   { background: #F0FDF4; color: #16a34a; }
+    .sb-cancelled   { background: #FFF1F2; color: #be123c; }
+    .sb-rejected    { background: #FFF1F2; color: #be123c; }
+    /* Status tracker */
+    .bd-tracker { list-style: none; padding: 0; margin: 0; }
+    .bd-tracker-step { display: flex; align-items: flex-start; gap: 14px; padding: 10px 0; position: relative; }
+    .bd-tracker-step:not(:last-child)::before { content: ''; position: absolute; left: 9px; top: 24px; bottom: -10px; width: 2px; background: #E1ECEF; }
+    .bd-tracker-step.done::before { background: #0D9F91; }
+    .bd-tracker-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #E1ECEF; background: #fff; flex-shrink: 0; margin-top: 2px; display: grid; place-items: center; font-size: 0.6rem; }
+    .bd-tracker-step.done .bd-tracker-dot { background: #0D9F91; border-color: #0D9F91; color: #fff; }
+    .bd-tracker-step.active .bd-tracker-dot { border-color: #0D9F91; box-shadow: 0 0 0 4px rgba(13,159,145,0.12); }
+    .bd-tracker-label { font-size: 0.87rem; color: #94a3b8; }
+    .bd-tracker-step.done .bd-tracker-label { color: #142D4A; font-weight: 600; }
+    .bd-tracker-step.active .bd-tracker-label { color: #0D9F91; font-weight: 700; }
+    /* Agent card */
+    .bd-agent-row { display: flex; align-items: center; gap: 14px; padding: 14px; background: #F3FAF9; border-radius: 12px; border: 1px solid #E1ECEF; }
+    .bd-agent-avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: #e6f6f5; display: grid; place-items: center; font-size: 1.2rem; color: #0D9F91; flex-shrink: 0; overflow: hidden; }
+    .bd-agent-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .bd-agent-name { font-size: 0.92rem; font-weight: 700; color: #142D4A; margin-bottom: 2px; }
+    .bd-agent-spec { font-size: 0.78rem; color: #607D9B; }
+    .bd-verified-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; background: #e6f6f5; color: #0D9F91; border-radius: 12px; font-size: 0.72rem; font-weight: 700; margin-top: 4px; }
+    .bd-contact-btn { margin-left: auto; padding: 7px 14px; border: 1px solid #0D9F91; border-radius: 8px; background: transparent; color: #0D9F91; font-size: 0.82rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: all 0.2s; }
+    .bd-contact-btn:hover { background: #0D9F91; color: #fff; }
+    /* Rating */
+    .bd-rating-stars { display: flex; gap: 6px; margin: 12px 0; }
+    .bd-star { font-size: 1.6rem; color: #e2e8f0; cursor: pointer; transition: color 0.15s; }
+    .bd-star:hover, .bd-star.sel { color: #f59e0b; }
+    .bd-review-textarea { width: 100%; padding: 10px 14px; border: 1px solid #E1ECEF; border-radius: 9px; font-size: 0.88rem; font-family: inherit; resize: vertical; min-height: 80px; color: #142D4A; background: #F3FAF9; outline: none; transition: all 0.2s; }
+    .bd-review-textarea:focus { border-color: #0D9F91; background: #fff; }
+    .bd-submit-rating { margin-top: 12px; padding: 9px 22px; background: linear-gradient(135deg,#0D9F91,#087F74); color: #fff; border: none; border-radius: 9px; font-size:0.88rem; font-weight:700; cursor:pointer; transition:all 0.2s; }
+    .bd-submit-rating:hover { transform: translateY(-1px); }
+    .bd-submit-rating:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+    /* Loading */
+    .cp-loading { padding: 40px; text-align: center; color: #94a3b8; }
+    .cp-loading i { font-size: 1.8rem; display: block; margin-bottom: 10px; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 1000px) { .bd-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .cp-layout { grid-template-columns: 1fr; } .cp-sidebar { display: none; } .cp-main { padding: 20px 16px; } }
+  </style>
+</head>
+<body class="cust-page">
+  <header class="cp-topbar">
+    <a href="../index.html" class="cp-logo"><div class="lm">C</div><span>Cleanora</span></a>
+    <button class="cp-logout-btn" data-logout type="button"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+  </header>
+  <div class="cp-layout">
+    <aside class="cp-sidebar" id="customer-sidebar"></aside>
+    <main class="cp-main">
+      <a href="bookings.html" class="cp-back-link">
+        <i class="fa-solid fa-arrow-left"></i> Back to My Bookings
+      </a>
+      <div id="booking-details-root">
+        <div class="cp-loading"><i class="fa-solid fa-spinner"></i>Loading booking details…</div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/customer-portal.js"></script>
+  <script src="../js/booking-details.js"></script>
+</body>
+</html>

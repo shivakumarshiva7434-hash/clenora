@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Customer Dashboard</title>
+  <meta name="description" content="Your Cleanora customer dashboard — book services and track your bookings." />
+  <!-- Role guard: customers only -->
+  <meta name="hkp-required-role" content="customer" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/customer.css" />
+  <link rel="stylesheet" href="../css/startup-theme.css" />
+  <style>
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body.cdash {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #F3FAF9;
+      color: #142D4A;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── TOPBAR ── */
+    .cdash-topbar {
+      background: #fff;
+      height: 66px;
+      border-bottom: 1px solid #E1ECEF;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      gap: 16px;
+      box-shadow: 0 1px 8px rgba(20,45,74,0.05);
+    }
+    .cdash-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #142D4A;
+    }
+    .cdash-logo .lm {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, #0D9F91, #087F74);
+      color: #fff;
+      border-radius: 10px;
+      display: grid; place-items: center;
+      font-size: 1.1rem; font-weight: 900;
+      box-shadow: 0 4px 12px rgba(13,159,145,0.3);
+    }
+    .cdash-topbar-right {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .cdash-user-pill {
+      display: flex; align-items: center; gap: 10px;
+      padding: 6px 14px;
+      background: #F3FAF9; border: 1px solid #E1ECEF;
+      border-radius: 999px;
+    }
+    .cdash-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, #0D9F91, #087F74);
+      color: #fff; font-size: 0.9rem; font-weight: 700;
+      display: grid; place-items: center; overflow: hidden;
+    }
+    .cdash-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .cdash-user-name {
+      font-size: 0.9rem; font-weight: 600; color: #142D4A;
+      max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .cdash-logout-btn {
+      padding: 8px 16px;
+      background: transparent; border: 1px solid #E1ECEF;
+      border-radius: 8px; color: #607D9B;
+      font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .cdash-logout-btn:hover { border-color: #ef4444; color: #ef4444; background: #fef2f2; }
+
+    /* ── MAIN ── */
+    .cdash-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 48px 24px 80px;
+    }
+
+    /* ── WELCOME HERO ── */
+    .cdash-hero {
+      width: 100%;
+      max-width: 720px;
+      text-align: center;
+    }
+    .cdash-hero-badge {
+      display: inline-block;
+      background: #e6f6f5;
+      color: #0D9F91;
+      font-size: 0.78rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 5px 14px; border-radius: 20px;
+      margin-bottom: 18px;
+    }
+    .cdash-hero h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+      font-weight: 800;
+      color: #142D4A;
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+    .cdash-hero h1 span { color: #0D9F91; }
+    .cdash-hero p {
+      font-size: 1rem;
+      color: #607D9B;
+      max-width: 520px;
+      margin: 0 auto 36px;
+      line-height: 1.65;
+    }
+
+    /* ── ACTION BUTTONS ── */
+    .cdash-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: center;
+      margin-bottom: 56px;
+    }
+    .cdash-btn-primary {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 15px 32px;
+      background: linear-gradient(135deg, #0D9F91, #087F74);
+      color: #fff; font-size: 1rem; font-weight: 700;
+      border-radius: 12px; text-decoration: none;
+      box-shadow: 0 6px 20px rgba(13,159,145,0.35);
+      transition: all 0.25s;
+      border: none; cursor: pointer;
+    }
+    .cdash-btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(13,159,145,0.45);
+    }
+    .cdash-btn-secondary {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 15px 32px;
+      background: #fff; border: 2px solid #0D9F91;
+      color: #0D9F91; font-size: 1rem; font-weight: 700;
+      border-radius: 12px; text-decoration: none;
+      box-shadow: 0 4px 14px rgba(13,159,145,0.12);
+      transition: all 0.25s;
+    }
+    .cdash-btn-secondary:hover {
+      background: #e6f6f5;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(13,159,145,0.2);
+    }
+
+    /* ── STATS ROW ── */
+    .cdash-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      width: 100%;
+      max-width: 860px;
+      margin-bottom: 36px;
+    }
+    @media (max-width: 760px) {
+      .cdash-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    .cdash-stat-card {
+      background: #fff;
+      border: 1px solid #E1ECEF;
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 2px 10px rgba(20,45,74,0.04);
+      transition: transform 0.2s, box-shadow 0.2s;
+      text-align: center;
+    }
+    .cdash-stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(20,45,74,0.07);
+    }
+    .cdash-stat-icon {
+      width: 44px; height: 44px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 1.2rem;
+      margin: 0 auto 10px;
+    }
+    .cdash-stat-icon.teal { background: #e6f6f5; color: #0D9F91; }
+    .cdash-stat-icon.blue { background: #e0f2fe; color: #0284c7; }
+    .cdash-stat-icon.orange { background: #ffedd5; color: #ea580c; }
+    .cdash-stat-icon.amber { background: #fff7e6; color: #d97706; }
+    .cdash-stat-icon.green { background: #dcfce7; color: #16a34a; }
+    .cdash-stat-num {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.8rem; font-weight: 800;
+      color: #142D4A; line-height: 1;
+      margin-bottom: 4px;
+    }
+    .cdash-stat-label {
+      font-size: 0.78rem; color: #607D9B; font-weight: 500;
+    }
+
+    /* ── RECENT BOOKINGS PREVIEW ── */
+    .cdash-recent {
+      width: 100%; max-width: 860px;
+    }
+    .cdash-recent-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .cdash-recent-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.1rem; font-weight: 700; color: #142D4A;
+    }
+    .cdash-view-all {
+      font-size: 0.83rem; font-weight: 600; color: #0D9F91;
+      text-decoration: none; display: flex; align-items: center; gap: 4px;
+    }
+    .cdash-view-all:hover { text-decoration: underline; }
+    .cdash-recent-card {
+      background: #fff; border: 1px solid #E1ECEF;
+      border-radius: 14px; overflow: hidden;
+      box-shadow: 0 2px 10px rgba(20,45,74,0.04);
+    }
+    .cdash-booking-row {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 20px;
+      border-bottom: 1px solid #F3FAF9;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .cdash-booking-row:last-child { border-bottom: none; }
+    .cdash-booking-row:hover { background: #F9FDFC; }
+    .cdash-booking-ico {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: #e6f6f5; color: #0D9F91;
+      display: grid; place-items: center; font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .cdash-booking-info { flex: 1; min-width: 0; }
+    .cdash-booking-name {
+      font-size: 0.9rem; font-weight: 600; color: #142D4A;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }
+    .cdash-booking-meta {
+      font-size: 0.76rem; color: #94a3b8;
+      display: flex; gap: 8px; flex-wrap: wrap;
+    }
+    .cdash-booking-right {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 5px;
+      flex-shrink: 0;
+    }
+
+    /* Status badges: Pending=Orange, Confirmed=Green, Rejected=Red, Completed=Blue, Cancelled=Grey */
+    .sb {
+      display: inline-flex; align-items: center;
+      padding: 3px 10px; border-radius: 20px;
+      font-size: 0.72rem; font-weight: 700;
+      text-transform: capitalize; white-space: nowrap;
+    }
+    .sb-pending     { background: #FFF7ED; color: #EA580C; border: 1px solid #FDBA74; }
+    .sb-confirmed   { background: #F0FDF4; color: #16A34A; border: 1px solid #BBF7D0; }
+    .sb-assigned    { background: #FFF7ED; color: #EA580C; border: 1px solid #FDBA74; }
+    .sb-in-progress { background: #E6F6F5; color: #0D9F91; border: 1px solid #A5E4DF; }
+    .sb-completed   { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
+    .sb-cancelled   { background: #F1F5F9; color: #64748B; border: 1px solid #CBD5E1; }
+    .sb-rejected    { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+
+    /* Category Filter Tabs & Notification Bell */
+    .cdash-cat-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .cdash-cat-tab {
+      padding: 7px 14px; border: 1px solid #E1ECEF; border-radius: 20px;
+      background: #fff; color: #607D9B; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .cdash-cat-tab:hover { border-color: #0D9F91; color: #0D9F91; }
+    .cdash-cat-tab.active { background: #0D9F91; border-color: #0D9F91; color: #fff; }
+    .cdash-cat-count { background: rgba(20,45,74,0.08); color: inherit; padding: 1px 7px; border-radius: 12px; font-size: 0.74rem; font-weight: 700; }
+    .cdash-cat-tab.active .cdash-cat-count { background: rgba(255,255,255,0.25); color: #fff; }
+    .cdash-notif-wrap { position: relative; }
+    .cdash-bell-btn {
+      position: relative; width: 38px; height: 38px; border-radius: 10px;
+      border: 1px solid #E1ECEF; background: #fff; color: #142D4A;
+      display: grid; place-items: center; cursor: pointer; font-size: 1rem; transition: all 0.2s;
+    }
+    .cdash-bell-btn:hover { border-color: #0D9F91; color: #0D9F91; }
+    .cdash-bell-badge {
+      position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px;
+      padding: 0 5px; border-radius: 99px; background: #DC2626; color: #fff;
+      font-size: 0.68rem; font-weight: 800; display: none; place-items: center;
+    }
+    .cdash-bell-badge.visible { display: grid; }
+    .cdash-notif-dropdown {
+      display: none; position: absolute; right: 0; top: 46px; width: 320px; max-width: 90vw;
+      background: #fff; border: 1px solid #E1ECEF; border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(20,45,74,0.16); z-index: 500; overflow: hidden;
+    }
+    .cdash-notif-dropdown.open { display: block; }
+    .cdash-notif-head { padding: 12px 16px; background: #F3FAF9; border-bottom: 1px solid #E1ECEF; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.85rem; }
+    .cdash-notif-list { max-height: 280px; overflow-y: auto; }
+    .cdash-notif-item { padding: 12px 16px; border-bottom: 1px solid #F3FAF9; font-size: 0.82rem; line-height: 1.45; }
+    .cdash-notif-item.unread { background: #F0FDF9; border-left: 3px solid #0D9F91; }
+
+    /* Loading / empty */
+    .cdash-loading {
+      padding: 30px; text-align: center; color: #94a3b8; font-size: 0.9rem;
+    }
+    .cdash-loading i { font-size: 1.5rem; display: block; margin-bottom: 8px; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .cdash-empty {
+      padding: 36px 20px; text-align: center;
+    }
+    .cdash-empty i { font-size: 2.2rem; color: #c8d9e6; display: block; margin-bottom: 10px; }
+    .cdash-empty p { color: #607D9B; font-size: 0.88rem; margin-bottom: 16px; }
+
+    /* Loading screen overlay */
+    #cdash-loading-screen {
+      position: fixed; inset: 0;
+      background: #F3FAF9;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 14px;
+      z-index: 9999;
+    }
+    #cdash-loading-screen .spinner {
+      width: 48px; height: 48px;
+      border: 4px solid #E1ECEF;
+      border-top-color: #0D9F91;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    #cdash-loading-screen p { color: #607D9B; font-size: 0.9rem; }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .cdash-stats { grid-template-columns: 1fr; }
+      .cdash-topbar { padding: 0 16px; }
+      .cdash-user-name { display: none; }
+      .cdash-actions { flex-direction: column; align-items: stretch; }
+      .cdash-btn-primary, .cdash-btn-secondary { justify-content: center; }
+    }
+    @media (max-width: 380px) {
+      .cdash-hero h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body class="cdash">
+
+  <!-- Page loading overlay (shown until auth check completes) -->
+  <div id="cdash-loading-screen" aria-live="polite" aria-label="Loading dashboard">
+    <div class="spinner"></div>
+    <p>Loading your dashboard…</p>
+  </div>
+
+  <!-- ── TOPBAR ── -->
+  <header class="cdash-topbar" role="banner">
+    <a href="../index.html" class="cdash-logo" aria-label="Cleanora Home">
+      <div class="lm">C</div>
+      <span>Cleanora</span>
+    </a>
+    <div class="cdash-topbar-right">
+      <div class="cdash-notif-wrap">
+        <button type="button" class="cdash-bell-btn" id="cdash-bell-btn" aria-label="Booking notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span class="cdash-bell-badge" id="cdash-bell-badge">0</span>
+        </button>
+        <div class="cdash-notif-dropdown" id="cdash-notif-dropdown" role="region" aria-label="Notifications">
+          <div class="cdash-notif-head">
+            <span>Notifications</span>
+            <button type="button" id="cdash-mark-read" style="background:none;border:none;color:#0D9F91;font-size:0.75rem;font-weight:700;cursor:pointer;">Mark all read</button>
+          </div>
+          <div class="cdash-notif-list" id="cdash-notif-list">
+            <div style="padding:18px;text-align:center;color:#607D9B;font-size:0.82rem;">No new notifications</div>
+          </div>
+        </div>
+      </div>
+      <div class="cdash-user-pill" aria-label="Logged in user">
+        <div class="cdash-avatar" id="cdash-avatar">
+          <span id="cdash-avatar-initials">U</span>
+        </div>
+        <span class="cdash-user-name" id="cdash-user-name">…</span>
+      </div>
+      <button class="cdash-logout-btn" id="cdash-logout-btn" type="button" aria-label="Logout">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </button>
+    </div>
+  </header>
+
+  <!-- ── MAIN ── -->
+  <main class="cdash-main" role="main">
+
+    <!-- Welcome Hero -->
+    <section class="cdash-hero" aria-labelledby="cdash-welcome-heading">
+      <span class="cdash-hero-badge">✦ Customer Dashboard</span>
+      <h1 id="cdash-welcome-heading">
+        Welcome Back, <span id="cdash-welcome-name">…</span>! 👋
+      </h1>
+      <p>Everything you need to book, track, and manage your Cleanora home services — all in one place.</p>
+
+      <!-- Primary Action Buttons -->
+      <div class="cdash-actions">
+        <a href="book-service.html" class="cdash-btn-primary" id="btn-book-service" aria-label="Book a Service">
+          <i class="fa-solid fa-calendar-plus"></i> Book a Service
+        </a>
+        <a href="bookings.html" class="cdash-btn-secondary" id="btn-my-bookings" aria-label="My Bookings">
+          <i class="fa-solid fa-calendar-check"></i> My Bookings
+        </a>
+      </div>
+    </section>
+
+    <!-- Stats Row -->
+    <div class="cdash-stats" role="region" aria-label="Booking statistics">
+      <div class="cdash-stat-card">
+        <div class="cdash-stat-icon teal"><i class="fa-regular fa-calendar-check"></i></div>
+        <div class="cdash-stat-num" id="stat-total">—</div>
+        <div class="cdash-stat-label">Total Bookings</div>
+      </div>
+      <div class="cdash-stat-card">
+        <div class="cdash-stat-icon blue"><i class="fa-regular fa-clock"></i></div>
+        <div class="cdash-stat-num" id="stat-upcoming">—</div>
+        <div class="cdash-stat-label">Upcoming</div>
+      </div>
+      <div class="cdash-stat-card">
+        <div class="cdash-stat-icon orange"><i class="fa-solid fa-hourglass-half"></i></div>
+        <div class="cdash-stat-num" id="stat-pending">—</div>
+        <div class="cdash-stat-label">Pending</div>
+      </div>
+      <div class="cdash-stat-card">
+        <div class="cdash-stat-icon green"><i class="fa-solid fa-circle-check"></i></div>
+        <div class="cdash-stat-num" id="stat-completed">—</div>
+        <div class="cdash-stat-label">Completed</div>
+      </div>
+    </div>
+
+    <!-- Live Bookings by Category (Pending / Confirmed / Rejected) -->
+    <section class="cdash-recent" aria-labelledby="recent-bookings-heading">
+      <div class="cdash-recent-head">
+        <h2 class="cdash-recent-title" id="recent-bookings-heading">My Booking Status</h2>
+        <a href="bookings.html" class="cdash-view-all">View All <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <div class="cdash-cat-tabs" id="cdash-cat-tabs" role="tablist">
+        <button type="button" class="cdash-cat-tab active" data-cat="all">All <span class="cdash-cat-count" id="cat-count-all">0</span></button>
+        <button type="button" class="cdash-cat-tab" data-cat="pending">Pending Bookings <span class="cdash-cat-count" id="cat-count-pending">0</span></button>
+        <button type="button" class="cdash-cat-tab" data-cat="confirmed">Confirmed Bookings <span class="cdash-cat-count" id="cat-count-confirmed">0</span></button>
+        <button type="button" class="cdash-cat-tab" data-cat="rejected">Rejected Bookings <span class="cdash-cat-count" id="cat-count-rejected">0</span></button>
+      </div>
+      <div class="cdash-recent-card" id="cdash-recent-list">
+        <div class="cdash-loading">
+          <i class="fa-solid fa-spinner"></i>Loading your bookings…
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const el = id => document.getElementById(id);
+      const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      function statusBadgeClass(status) {
+        const norm = window.HKP?.normalizeBookingStatus ? window.HKP.normalizeBookingStatus({ booking_status: status }) : String(status || '');
+        if (norm === 'Pending Confirmation') return 'sb-pending';
+        if (norm === 'Confirmed') return 'sb-confirmed';
+        if (norm === 'Rejected') return 'sb-rejected';
+        if (norm === 'In Progress') return 'sb-in-progress';
+        if (norm === 'Completed') return 'sb-completed';
+        if (norm === 'Cancelled') return 'sb-cancelled';
+        return 'sb-pending';
+      }
+
+      let currentBookingsList = [];
+      let activeCategory = 'all';
+
+      function statusDisplayLabel(norm) {
+        return norm === 'Pending Confirmation' ? 'Pending' : norm;
+      }
+
+      function getCatIcon(cat) {
+        const c = String(cat || '').toLowerCase();
+        if (c.includes('clean'))  return '<i class="fa-solid fa-broom"></i>';
+        if (c.includes('garden')) return '<i class="fa-solid fa-leaf"></i>';
+        if (c.includes('laundry')) return '<i class="fa-solid fa-shirt"></i>';
+        if (c.includes('shift') || c.includes('moving')) return '<i class="fa-solid fa-truck-moving"></i>';
+        if (c.includes('event') || c.includes('house')) return '<i class="fa-solid fa-star"></i>';
+        return '<i class="fa-solid fa-broom"></i>';
+      }
+
+      function renderStats(bookings) {
+        const total = bookings.length;
+        const pending = bookings.filter(b => window.HKP.isBookingPending(b)).length;
+        const upcoming = bookings.filter(b => window.HKP.isBookingUpcoming(b)).length;
+        const completed = bookings.filter(b => window.HKP.isBookingCompleted ? window.HKP.isBookingCompleted(b) : window.HKP.normalizeBookingStatus(b) === 'Completed').length;
+        el('stat-total').textContent = total;
+        el('stat-upcoming').textContent = upcoming;
+        el('stat-pending').textContent = pending;
+        if (el('stat-completed')) el('stat-completed').textContent = completed;
+      }
+
+      function renderRecentBookings(bookings) {
+        currentBookingsList = bookings || [];
+        const pendingList = currentBookingsList.filter(b => window.HKP.normalizeBookingStatus(b) === 'Pending Confirmation');
+        const confirmedList = currentBookingsList.filter(b => window.HKP.normalizeBookingStatus(b) === 'Confirmed');
+        const rejectedList = currentBookingsList.filter(b => window.HKP.normalizeBookingStatus(b) === 'Rejected');
+
+        if (el('cat-count-all')) el('cat-count-all').textContent = currentBookingsList.length;
+        if (el('cat-count-pending')) el('cat-count-pending').textContent = pendingList.length;
+        if (el('cat-count-confirmed')) el('cat-count-confirmed').textContent = confirmedList.length;
+        if (el('cat-count-rejected')) el('cat-count-rejected').textContent = rejectedList.length;
+
+        let displayList = currentBookingsList;
+        if (activeCategory === 'pending') displayList = pendingList;
+        else if (activeCategory === 'confirmed') displayList = confirmedList;
+        else if (activeCategory === 'rejected') displayList = rejectedList;
+
+        const container = el('cdash-recent-list');
+        if (!container) return;
+        if (!displayList.length) {
+          const emptyMsg = activeCategory === 'all'
+            ? "You haven't booked any services yet."
+            : `No ${activeCategory} bookings right now.`;
+          container.innerHTML = `<div class="cdash-empty">
+            <i class="fa-regular fa-calendar-xmark"></i>
+            <p>${emptyMsg}</p>
+            <a href="book-service.html" class="cdash-btn-primary" style="display:inline-flex;font-size:0.88rem;padding:10px 20px;">
+              <i class="fa-solid fa-plus"></i> Book a Service
+            </a>
+          </div>`;
+          return;
+        }
+
+        const recent = displayList.slice(0, 8);
+        container.innerHTML = recent.map(b => {
+          const svcList = window.HKP.getBookingServicesArray ? window.HKP.getBookingServicesArray(b) : [];
+          const catsList = window.HKP.getBookingCategories ? window.HKP.getBookingCategories(b) : [];
+          const title = window.HKP.getBookingServiceTitle(b) || 'Service';
+          const status = window.HKP.normalizeBookingStatus(b);
+          const badgeCls = statusBadgeClass(status);
+          const dateStr = b.booking_date
+            ? new Date(b.booking_date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+            : '—';
+          const timeStr = b.booking_time || '—';
+          const icon = getCatIcon(b.service_category || b.service_name || '');
+          const bookId = b.id || '';
+          const price = Number(window.HKP.getBookingAmount(b));
+          const rejReason = status === 'Rejected' && window.HKP.extractRejectionReason ? window.HKP.extractRejectionReason(b) : '';
+          const servicesBulletHtml = svcList.length > 1
+            ? `<div style="font-size:0.78rem;color:#142D4A;margin:4px 0;line-height:1.45;">
+                ${svcList.map(s => `• ${esc(s.name)} <span style="color:#607D9B;">(${esc(s.category)})</span>`).join('<br>')}
+                <div style="font-size:0.74rem;color:#0D9F91;font-weight:700;margin-top:2px;">Total Services: ${svcList.length}${catsList.length > 1 ? ` across ${catsList.length} Categories` : ''}</div>
+              </div>`
+            : '';
+
+          return `<div class="cdash-booking-row" role="button" tabindex="0"
+              onclick="window.location.href='booking-details.html?id=${encodeURIComponent(bookId)}'"
+              onkeydown="if(event.key==='Enter')window.location.href='booking-details.html?id=${encodeURIComponent(bookId)}'"
+              aria-label="View booking: ${esc(title)}">
+            <div class="cdash-booking-ico">${icon}</div>
+            <div class="cdash-booking-info">
+              <div style="font-size:0.72rem;color:#607D9B;font-weight:700;">Booking ID: ${esc(b.booking_number || bookId.substring(0,8).toUpperCase())}</div>
+              <div class="cdash-booking-name">${esc(title)}</div>
+              ${servicesBulletHtml}
+              <div class="cdash-booking-meta">
+                <span><i class="fa-regular fa-calendar"></i> ${esc(dateStr)} • ${esc(timeStr)}</span>
+                ${b.agent_name ? `<span><i class="fa-solid fa-user-check"></i> ${esc(b.agent_name)}</span>` : ''}
+                ${b.address ? `<span><i class="fa-solid fa-location-dot"></i> ${esc(String(b.address).substring(0, 26))}…</span>` : ''}
+              </div>
+              ${status === 'Pending Confirmation' ? `<div style="font-size:0.75rem;color:#EA580C;margin-top:4px;font-weight:600;">Pending – Waiting for agent confirmation.</div>` : ''}
+              ${status === 'Confirmed' ? `<div style="font-size:0.75rem;color:#16A34A;margin-top:4px;font-weight:600;">Confirmed – Agent accepted the booking.${b.agent_phone ? ' • 📞 ' + esc(b.agent_phone) : ''}</div>` : ''}
+              ${status === 'Completed' ? `<div style="font-size:0.75rem;color:#2563EB;margin-top:4px;font-weight:600;">Completed – Service completed.</div>` : ''}
+              ${status === 'Cancelled' ? `<div style="font-size:0.75rem;color:#64748B;margin-top:4px;font-weight:600;">Cancelled – Booking cancelled.</div>` : ''}
+              ${status === 'Rejected' ? `<div style="font-size:0.76rem;color:#DC2626;margin-top:4px;font-weight:600;">Rejected – Agent rejected the booking.${rejReason ? ' (' + esc(rejReason) + ')' : ''} — <a href="book-service.html" onclick="event.stopPropagation();" style="color:#0D9F91;text-decoration:underline;">Book another slot/agent</a></div>` : ''}
+            </div>
+            <div class="cdash-booking-right">
+              <span class="sb ${badgeCls}">${esc(status === 'Pending Confirmation' ? 'Pending Agent Confirmation' : statusDisplayLabel(status))}</span>
+              ${price > 0 ? `<span style="font-size:0.85rem;font-weight:700;color:#142D4A;">₹${price.toLocaleString('en-IN')}</span>` : ''}
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      // Category tab click handlers
+      document.getElementById('cdash-cat-tabs')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.cdash-cat-tab');
+        if (!btn) return;
+        activeCategory = btn.dataset.cat || 'all';
+        document.querySelectorAll('.cdash-cat-tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        renderRecentBookings(currentBookingsList);
+      });
+
+      // Wait for auth-guard to confirm identity
+      window.addEventListener('hkp:auth-ready', async function (e) {
+        const user = e.detail.user;
+
+        // Hide loading screen
+        const loadingScreen = el('cdash-loading-screen');
+        if (loadingScreen) loadingScreen.style.display = 'none';
+
+        // Update UI with user info (resolved from Supabase profiles / auth metadata)
+        const displayName = window.HKP?.resolveDisplayName
+          ? window.HKP.resolveDisplayName(user, e.detail?.session?.user)
+          : String(user.full_name || user.name || 'Customer').trim();
+        const welcomeEl = el('cdash-welcome-name');
+        if (welcomeEl) welcomeEl.textContent = displayName;
+
+        const nameEl = el('cdash-user-name');
+        if (nameEl) nameEl.textContent = displayName;
+
+        const avatar = el('cdash-avatar');
+        const initials = el('cdash-avatar-initials');
+        if (avatar && user.profile_image) {
+          avatar.innerHTML = `<img src="${esc(user.profile_image)}" alt="${esc(displayName)}" />`;
+        } else if (initials) {
+          initials.textContent = (displayName || 'U')[0].toUpperCase();
+        }
+
+        // Show auth notice if redirected from login
+        const notice = sessionStorage.getItem('hkp_auth_notice');
+        if (notice) {
+          sessionStorage.removeItem('hkp_auth_notice');
+          const noticeType = sessionStorage.getItem('hkp_auth_notice_type') || 'success';
+          sessionStorage.removeItem('hkp_auth_notice_type');
+          window.HKP?.showToast?.(notice, noticeType);
+        }
+
+        // Fetch bookings
+        if (!window.db) { renderStats([]); renderRecentBookings([]); return; }
+
+        try {
+          const { data: bookings, error } = await window.db
+            .from('bookings')
+            .select('*')
+            .eq('customer_id', user.id)
+            .order('created_at', { ascending: false });
+
+          if (error) throw error;
+          const list = bookings || [];
+          if (window.HKP?.hydrateBookingServices) await window.HKP.hydrateBookingServices(list);
+          renderStats(list);
+          renderRecentBookings(list);
+        } catch (err) {
+          console.error('[Dashboard] Failed to load bookings:', err);
+          renderStats([]);
+          const container = el('cdash-recent-list');
+          if (container) {
+            container.innerHTML = `<div class="cdash-empty">
+              <i class="fa-solid fa-triangle-exclamation" style="color:#ef4444;"></i>
+              <p>Could not load your bookings. Please try again.</p>
+              <button onclick="location.reload()" class="cdash-btn-primary" style="border:none;font-size:0.88rem;padding:10px 20px;cursor:pointer;">
+                <i class="fa-solid fa-rotate-right"></i> Retry
+              </button>
+            </div>`;
+          }
+        }
+
+        // Notifications Bell + Realtime
+        async function loadCustomerNotifications() {
+          try {
+            const { data: notifs } = await window.db.from('notifications')
+              .select('*').eq('recipient_id', user.id).order('created_at', { ascending: false }).limit(12);
+            const list = notifs || [];
+            const unread = list.filter(n => !n.is_read).length;
+            const badge = el('cdash-bell-badge');
+            const listEl = el('cdash-notif-list');
+            if (badge) {
+              badge.textContent = unread;
+              badge.classList.toggle('visible', unread > 0);
+            }
+            if (listEl) {
+              listEl.innerHTML = list.length ? list.map(n => `
+                <div class="cdash-notif-item ${n.is_read ? '' : 'unread'}">
+                  <div style="font-weight:700;color:#142D4A;">${esc(n.title)}</div>
+                  <div style="color:#607D9B;margin-top:2px;">${esc(n.message)}</div>
+                </div>`).join('') : '<div style="padding:18px;text-align:center;color:#607D9B;font-size:0.82rem;">No notifications yet</div>';
+            }
+          } catch (e) {}
+        }
+
+        el('cdash-bell-btn')?.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          el('cdash-notif-dropdown')?.classList.toggle('open');
+        });
+        document.addEventListener('click', () => el('cdash-notif-dropdown')?.classList.remove('open'));
+        el('cdash-mark-read')?.addEventListener('click', async () => {
+          try {
+            await window.db.from('notifications').update({ is_read: true }).eq('recipient_id', user.id).eq('is_read', false);
+            loadCustomerNotifications();
+          } catch (e) {}
+        });
+        await loadCustomerNotifications();
+
+        // Realtime subscription to refresh dashboard & notifications on booking changes
+        const channel = window.db
+          .channel(`cdash-${user.id}`)
+          .on('postgres_changes', {
+            event: '*', schema: 'public', table: 'bookings',
+            filter: `customer_id=eq.${user.id}`
+          }, async (payload) => {
+            try {
+              const { data } = await window.db.from('bookings').select('*')
+                .eq('customer_id', user.id).order('created_at', { ascending: false });
+              const list = data || [];
+              if (window.HKP?.hydrateBookingServices) await window.HKP.hydrateBookingServices(list);
+              renderStats(list);
+              renderRecentBookings(list);
+              if (payload?.new) {
+                const st = window.HKP.normalizeBookingStatus(payload.new);
+                if (st === 'Confirmed') window.HKP?.showToast?.('Your booking has been confirmed by the agent! You can now view your confirmed booking in My Bookings.', 'success');
+                else if (st === 'Rejected') window.HKP?.showToast?.('Your booking request was rejected by the agent. Please select another available agent or time slot.', 'error');
+              }
+            } catch (e) {}
+          })
+          .on('postgres_changes', {
+            event: 'INSERT', schema: 'public', table: 'notifications',
+            filter: `recipient_id=eq.${user.id}`
+          }, () => loadCustomerNotifications())
+          .subscribe();
+
+        window.HKP?.registerRealtimeChannel?.(channel);
+      });
+
+      // Logout button
+      document.addEventListener('DOMContentLoaded', () => {
+        el('cdash-logout-btn')?.addEventListener('click', () => window.HKP?.logout?.());
+      });
+    })();
+  </script>
+</body>
+</html>

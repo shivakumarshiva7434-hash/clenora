@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Find Agents</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container navbar">
+         <a href="index.html" class="logo"><span class="logo-mark">C</span> Cleanora</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="auth.html" class="btn btn-primary rd-book-btn">Login/Register</a>
+        <button class="mobile-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+  <main class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Find Cleanora Professionals</h2>
+        <p>Browse approved professionals by service area, skills, and availability.</p>
+      </div>
+      <div class="filter-panel">
+        <div class="filter-grid">
+          <div><label>Location</label><input type="text" value="Bengaluru" /></div>
+          <div><label>Service</label><select><option>Any Service</option><option>Room Cleaning</option><option>Kitchen Cleaning</option></select></div>
+          <div><label>Rating</label><select><option>Any</option><option>4.5+</option></select></div>
+          <div><label>Experience</label><select><option>Any</option><option>3+ years</option></select></div>
+        </div>
+      </div>
+      <div id="agents-grid" class="card-grid"></div>
+    </div>
+  </main>
+  <footer class="footer">...</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-client.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/agents.js"></script>
+</body>
+</html>

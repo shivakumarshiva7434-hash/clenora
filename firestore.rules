@@ -1,0 +1,259 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userRole(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data.role;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userRole(request.auth.uid) == 'admin';
+    }
+
+    function isApprovedAgent(uid) {
+      return exists(/databases/$(database)/documents/agents/$(uid))
+        && get(/databases/$(database)/documents/agents/$(uid)).data.get('status', '') == 'active'
+        && get(/databases/$(database)/documents/agents/$(uid)).data.get('approvalStatus', '') == 'APPROVED';
+    }
+
+    function isAgent() {
+      return signedIn() && isApprovedAgent(request.auth.uid);
+    }
+
+    function agentOffersBookingService(uid, booking) {
+      let profile = get(/databases/$(database)/documents/agents/$(uid)).data;
+      let services = profile.get('services', []);
+      let categories = profile.get('serviceCategories', []);
+      return isApprovedAgent(uid)
+        && (
+          (services is list && services.hasAny([
+            booking.get('serviceCategory', ''),
+            booking.get('serviceName', ''),
+            booking.get('subService', ''),
+            booking.get('serviceId', '')
+          ]))
+          || (categories is list && categories.hasAny([
+            booking.get('serviceCategory', ''),
+            booking.get('serviceName', ''),
+            booking.get('subService', ''),
+            booking.get('serviceId', '')
+          ]))
+          || profile.get('specialization', '') in [
+            booking.get('serviceCategory', ''),
+            booking.get('serviceName', ''),
+            booking.get('subService', ''),
+            booking.get('serviceId', '')
+          ]
+        );
+    }
+
+    function isEligibleAgent(booking) {
+      return isAgent()
+        && agentOffersBookingService(request.auth.uid, booking)
+        && (
+          (booking.keys().hasAny(['eligibleAgentIds'])
+            && booking.eligibleAgentIds is list
+            && request.auth.uid in booking.eligibleAgentIds)
+          || booking.get('agentId', '') == request.auth.uid
+          || booking.get('providerId', '') == request.auth.uid
+        );
+    }
+
+    function hasAgentRequestNotification(bookingId) {
+      return exists(/databases/$(database)/documents/notifications/$(bookingId + '_new_' + request.auth.uid))
+        && get(/databases/$(database)/documents/notifications/$(bookingId + '_new_' + request.auth.uid)).data.get('recipientId', '') == request.auth.uid;
+    }
+
+    function isPending(booking) {
+      return booking.get('bookingStatus', booking.get('status', 'Pending')) in ['Pending', 'pending'];
+    }
+
+    function canReadBooking(booking, bookingId) {
+      return isAdmin()
+        || (signedIn() && booking.get('customerId', '') == request.auth.uid)
+        || (isAgent()
+          && (
+            booking.get('agentId', '') == request.auth.uid
+            || booking.get('providerId', '') == request.auth.uid
+            || booking.get('rejectedByAgentId', '') == request.auth.uid
+            || (isPending(booking)
+              && isEligibleAgent(booking)
+              && hasAgentRequestNotification(bookingId))
+          ));
+    }
+
+    function canCancelOwnBooking() {
+      return signedIn()
+        && resource.data.get('customerId', '') == request.auth.uid
+        && resource.data.get('status', 'Pending') in ['Pending', 'Confirmed', 'Booking Confirmed']
+        && request.resource.data.get('status', '') == 'Cancelled'
+        && request.resource.data.get('bookingStatus', '') == 'Cancelled'
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'bookingStatus', 'updatedAt']);
+    }
+
+    function agentCanUpdateBooking(bookingId) {
+      return isEligibleAgent(resource.data)
+        && isPending(resource.data)
+        && hasAgentRequestNotification(bookingId)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly([
+            'status', 'bookingStatus', 'updatedAt',
+            'agentId', 'providerId', 'agentName', 'providerName', 'agentEmail',
+            'rejectedByAgentId',
+            'providerPhoto', 'providerPhone', 'providerSpecialization',
+            'providerRating', 'providerTotalReviews', 'providerExperience',
+            'providerVerified'
+          ])
+        && (
+          (
+            request.resource.data.get('status', '') == 'Confirmed'
+            && request.resource.data.get('bookingStatus', '') == 'Booking Confirmed'
+            && request.resource.data.get('agentId', '') == request.auth.uid
+            && request.resource.data.get('providerId', '') == request.auth.uid
+          )
+          || (
+            request.resource.data.get('status', '') == 'Agent Rejected'
+            && request.resource.data.get('bookingStatus', '') == 'Rejected'
+            && request.resource.data.get('rejectedByAgentId', '') == request.auth.uid
+            && !request.resource.data.keys().hasAny(['agentId'])
+          )
+        );
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.get('role', 'customer') in ['customer', 'agent'];
+      allow update: if isAdmin()
+        || (signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.get('role', '') == resource.data.get('role', 'customer'));
+      allow delete: if isAdmin();
+    }
+
+    match /agents/{agentId} {
+      allow read: if true;
+      allow create: if isAdmin()
+        || (isAgent()
+          && agentId == request.auth.uid
+          && request.resource.data.get('uid', '') == request.auth.uid);
+      allow update: if isAdmin()
+        || (isAgent()
+          && (
+            agentId == request.auth.uid
+            || resource.data.get('uid', '') == request.auth.uid
+          )
+          && request.resource.data.get('uid', '') == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'uid', 'name', 'fullName', 'phone', 'experience', 'specialization',
+            'services', 'serviceCategories', 'profileImage', 'description', 'updatedAt'
+          ]));
+      allow delete: if isAdmin();
+    }
+
+    match /bookings/{bookingId} {
+      allow read: if canReadBooking(resource.data, bookingId);
+      allow create: if signedIn()
+        && request.resource.data.get('customerId', '') == request.auth.uid
+        && request.resource.data.get('status', 'Pending') == 'Pending'
+        && request.resource.data.get('bookingStatus', 'Pending') == 'Pending'
+        && request.resource.data.get('agentId', '') == ''
+        && request.resource.data.get('providerId', '') == '';
+      allow update: if isAdmin() || canCancelOwnBooking() || agentCanUpdateBooking(bookingId);
+      allow delete: if isAdmin();
+    }
+
+    match /homeShiftingBookings/{bookingId} {
+      allow read: if canReadBooking(resource.data, bookingId);
+      allow create: if signedIn()
+        && request.resource.data.get('customerId', '') == request.auth.uid
+        && request.resource.data.get('status', 'Pending') == 'Pending'
+        && request.resource.data.get('agentId', '') == '';
+      allow update: if isAdmin() || canCancelOwnBooking() || agentCanUpdateBooking(bookingId);
+      allow delete: if isAdmin();
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if signedIn()
+        && (
+          resource.data.get('recipientId', '') == request.auth.uid
+          || resource.data.get('userId', '') == request.auth.uid
+        );
+      allow create: if isAdmin()
+        || (signedIn()
+          && (
+            request.resource.data.get('recipientId', '') == request.auth.uid
+            || request.resource.data.get('userId', '') == request.auth.uid
+            || (
+              request.resource.data.get('recipientRole', '') == 'agent'
+              && request.resource.data.get('type', '') == 'new_booking'
+              && request.resource.data.keys().hasAny(['bookingDocId'])
+              && getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingDocId)).data.get('customerId', '') == request.auth.uid
+              && request.resource.data.recipientId in getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingDocId)).data.get('eligibleAgentIds', [])
+              && agentOffersBookingService(
+                request.resource.data.recipientId,
+                getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingDocId)).data
+              )
+            )
+            || (
+              request.resource.data.get('recipientRole', '') == 'customer'
+              && request.resource.data.keys().hasAny(['bookingDocId'])
+              && getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingDocId)).data.get('agentId', '') == request.auth.uid
+              && getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingDocId)).data.get('customerId', '') == request.resource.data.recipientId
+              && isApprovedAgent(request.auth.uid)
+            )
+            || (
+              request.resource.data.get('recipientRole', '') == 'customer'
+              && request.resource.data.keys().hasAny(['bookingDocId'])
+              && getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingDocId)).data.get('rejectedByAgentId', '') == request.auth.uid
+              && getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingDocId)).data.get('customerId', '') == request.resource.data.recipientId
+              && isApprovedAgent(request.auth.uid)
+            )
+          ));
+      allow update: if signedIn()
+          && (
+            resource.data.get('recipientId', '') == request.auth.uid
+            || resource.data.get('userId', '') == request.auth.uid
+          )
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'isRead']);
+      allow delete: if false;
+    }
+
+    match /services/{serviceId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.get('customerId', '') == request.auth.uid;
+      allow update, delete: if isAdmin()
+        || (signedIn() && resource.data.get('customerId', '') == request.auth.uid);
+    }
+
+    match /help_articles/{articleId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /complaints/{complaintId} {
+      allow create: if signedIn()
+        && request.resource.data.get('customerId', '') == request.auth.uid;
+      allow read, update: if isAdmin()
+        || (signedIn() && resource.data.get('customerId', '') == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

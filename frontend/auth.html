@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Authentication</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <link rel="stylesheet" href="css/startup-theme.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="logo"><span class="logo-mark">C</span> Cleanora</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+      </nav>
+      <div class="nav-actions"><a href="index.html" class="btn btn-outline">Back to Home</a></div>
+    </div>
+  </header>
+
+  <main class="auth-shell">
+    <div class="container auth-card" id="container">
+      <div class="auth-tabs" role="tablist" aria-label="Authentication options">
+        <button type="button" id="loginTab" class="active" role="tab" aria-selected="true">Login</button>
+        <button type="button" id="registerTab" role="tab" aria-selected="false">Register</button>
+      </div>
+
+      <div class="form-container sign-in-container active" role="tabpanel">
+        <form id="auth-form" novalidate>
+          <h2>Welcome back</h2>
+          <p class="subtitle">Sign in to manage your Cleanora services.</p>
+          <label class="field-label" for="login-email">Email</label>
+          <input id="login-email" type="email" name="email" placeholder="Enter your email" required />
+          <label class="field-label" for="login-password">Password</label>
+          <div class="password-field-wrap">
+            <input id="login-password" type="password" name="password" placeholder="Enter your password" required />
+            <button type="button" class="password-toggle-btn" data-toggle-password="login-password" aria-label="Show password" aria-pressed="false">
+              <i class="fa-solid fa-eye" aria-hidden="true"></i>
+            </button>
+          </div>
+          <select name="role" aria-label="Account role" required>
+            <option value="customer">Customer</option>
+            <option value="agent">Housekeeping Agent</option>
+            <option value="admin">Admin</option>
+          </select>
+          <a href="forgot-password.html" class="forgot-password-link">Forgot your password?</a>
+          <button type="submit">Login</button>
+          <p class="auth-switch-copy">Don't have an account? <button type="button" class="auth-inline-link" data-auth-mode="register">Register</button></p>
+        </form>
+      </div>
+
+      <div class="form-container sign-up-container" role="tabpanel" hidden>
+        <form id="register-form">
+          <h2>Create account</h2>
+          <p class="subtitle">Join Cleanora to book trusted home services.</p>
+          <label class="field-label" for="register-name">Full name</label>
+          <input id="register-name" type="text" name="fullName" placeholder="Enter your full name" required />
+          <label class="field-label" for="register-email">Email</label>
+          <input id="register-email" type="email" name="email" placeholder="Enter your email" required />
+          <label class="field-label" for="register-phone">Mobile number</label>
+          <input id="register-phone" type="tel" name="phone" placeholder="Enter your mobile number" required />
+          <label class="field-label" for="register-password">Password</label>
+          <div class="password-field-wrap">
+            <input id="register-password" type="password" name="password" placeholder="Create a password (minimum 6 characters)" minlength="6" required />
+            <button type="button" class="password-toggle-btn" data-toggle-password="register-password" aria-label="Show password" aria-pressed="false">
+              <i class="fa-solid fa-eye" aria-hidden="true"></i>
+            </button>
+          </div>
+          <select name="role" id="register-role" required>
+            <option value="customer">Customer Account</option>
+            <option value="agent">Housekeeping Agent</option>
+            <option value="admin">Admin Account (Invitation Only)</option>
+          </select>
+          <div id="admin-invite-group" style="display:none;width:100%;margin-bottom:8px;">
+            <label class="field-label" for="register-invite-code">Admin Invitation Code *</label>
+            <input id="register-invite-code" type="text" name="adminInviteCode" placeholder="Enter Admin invitation code" />
+            <small style="display:block;color:#607D9B;font-size:0.78rem;text-align:left;margin-top:2px;">Public admin signup is restricted. A valid database invitation code is required.</small>
+          </div>
+          <button type="submit">Register</button>
+          <p class="auth-switch-copy">Already have an account? <button type="button" class="auth-inline-link" data-auth-mode="login">Login</button></p>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    // If already authenticated, skip the login page and redirect to the correct dashboard
+    (function checkExistingSession() {
+      function init() {
+        if (!window.db) { setTimeout(init, 150); return; }
+        window.db.auth.getSession().then(async function ({ data: { session } }) {
+          if (!session?.user) return; // Not logged in — show the auth page normally
+          try {
+            const { data: profile } = await window.db.from('profiles')
+              .select('role').eq('id', session.user.id).single();
+            const role = profile?.role || 'customer';
+            const dest = role === 'admin'  ? 'admin/dashboard.html'
+                       : role === 'agent'  ? 'agent/dashboard.html'
+                       :                     'customer/dashboard.html';
+            window.location.replace(dest);
+          } catch (e) {
+            console.warn('[Auth] Profile fetch failed:', e);
+          }
+        }).catch(function (e) {
+          console.warn('[Auth] Session check failed:', e);
+        });
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        setTimeout(init, 0);
+      }
+    })();
+  </script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

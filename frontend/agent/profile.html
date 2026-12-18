@@ -1,0 +1,219 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Agent Profile &amp; Service Categories</title>
+  <meta name="hkp-required-role" content="agent" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/startup-theme.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    .prof-card {
+      background: #FFFFFF;
+      border: 1px solid #E1ECEF;
+      border-radius: 16px;
+      padding: 26px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 16px rgba(20, 45, 74, 0.05);
+    }
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .cat-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1.5px solid #E1ECEF;
+      border-radius: 12px;
+      background: #F3FAF9;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 600;
+      color: #142D4A;
+    }
+    .cat-option:hover {
+      border-color: #0D9F91;
+    }
+    .cat-option.selected {
+      background: #e6f6f5;
+      border-color: #0D9F91;
+      color: #087F74;
+    }
+    .cat-option input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #0D9F91;
+      cursor: pointer;
+    }
+    .cat-option.locked {
+      opacity: 0.78;
+      cursor: default;
+    }
+    .saved-cats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 12px 14px;
+      background: #F3FAF9;
+      border: 1px solid #E1ECEF;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #0D9F91;
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .status-banner {
+      display: none;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body style="background:#F3FAF9;">
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="../index.html" class="logo"><span class="logo-mark">C</span> Cleanora</a>
+      <nav class="nav-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="profile.html" class="active">Profile</a>
+        <a href="services.html">Services</a>
+        <a href="availability.html">Availability</a>
+        <a href="booking-requests.html">Requests</a>
+        <a href="../help.html">Help &amp; Support</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-primary mobile-toggle">☰</button>
+        <button class="btn btn-outline" data-logout>Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container" style="max-width:860px;">
+      <div class="section-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2 style="margin:0;color:#142D4A;">Agent Profile &amp; Service Categories</h2>
+          <p style="margin:4px 0 0;color:#607D9B;">Select the service categories you offer and keep your professional details updated.</p>
+        </div>
+        <a href="dashboard.html" class="btn btn-outline btn-sm">← Back to Dashboard</a>
+      </div>
+
+      <!-- SECTION 1: MY SERVICE CATEGORIES -->
+      <section class="prof-card" id="agent-service-categories-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <h3 style="margin:0;color:#142D4A;"><i class="fa-solid fa-layer-group" style="color:#0D9F91;"></i> My Service Categories</h3>
+            <p style="margin:4px 0 0;color:#607D9B;font-size:0.88rem;">Select all service categories you are certified to perform. Customers booking matching services will see you.</p>
+          </div>
+          <span id="cat-count-badge" class="badge" style="background:#e6f6f5;color:#087F74;border:1px solid #a5e4df;">0 Selected</span>
+        </div>
+
+        <div class="saved-cats-bar" id="saved-categories-preview" style="margin-top:14px;">
+          <span style="color:#607D9B;font-size:0.86rem;">Loading your saved service categories...</span>
+        </div>
+
+        <div class="cat-grid" id="service-categories-grid">
+          <label class="cat-option" data-cat="Cleaning Works">
+            <input type="checkbox" name="serviceCategory" value="Cleaning Works" />
+            <span><i class="fa-solid fa-broom" style="color:#0D9F91;"></i> Cleaning Works</span>
+          </label>
+          <label class="cat-option" data-cat="Laundry Services">
+            <input type="checkbox" name="serviceCategory" value="Laundry Services" />
+            <span><i class="fa-solid fa-shirt" style="color:#0D9F91;"></i> Laundry Services</span>
+          </label>
+          <label class="cat-option" data-cat="Gardening Services">
+            <input type="checkbox" name="serviceCategory" value="Gardening Services" />
+            <span><i class="fa-solid fa-seedling" style="color:#0D9F91;"></i> Gardening Services</span>
+          </label>
+          <label class="cat-option" data-cat="Housekeeping Services">
+            <input type="checkbox" name="serviceCategory" value="Housekeeping Services" />
+            <span><i class="fa-solid fa-house-chimney-user" style="color:#0D9F91;"></i> Housekeeping Services</span>
+          </label>
+          <label class="cat-option" data-cat="Home Shifting Services">
+            <input type="checkbox" name="serviceCategory" value="Home Shifting Services" />
+            <span><i class="fa-solid fa-truck-fast" style="color:#0D9F91;"></i> Home Shifting Services</span>
+          </label>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:10px;">
+          <button type="button" class="btn btn-outline" id="btn-edit-services" style="display:none;">
+            <i class="fa-solid fa-pen-to-square"></i> Edit Services
+          </button>
+          <button type="button" class="btn btn-primary" id="btn-save-services" style="background:#0D9F91;border-color:#0D9F91;">
+            <i class="fa-solid fa-floppy-disk"></i> Save Services
+          </button>
+        </div>
+        <div id="agent-services-message" class="status-banner" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- SECTION 2: PROFESSIONAL PROFILE DETAILS -->
+      <section class="prof-card">
+        <h3 style="margin:0 0 14px;color:#142D4A;"><i class="fa-regular fa-id-card" style="color:#0D9F91;"></i> Professional Profile Details</h3>
+        <form id="agent-profile-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="agent-profile-name">Full Name *</label>
+              <input id="agent-profile-name" type="text" autocomplete="name" required />
+            </div>
+            <div class="form-group">
+              <label for="agent-profile-phone">Phone Number</label>
+              <input id="agent-profile-phone" type="tel" autocomplete="tel" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="agent-profile-experience">Experience</label>
+              <input id="agent-profile-experience" type="text" placeholder="e.g., 4 years" />
+            </div>
+            <div class="form-group">
+              <label for="agent-profile-specialization">Specialization</label>
+              <input id="agent-profile-specialization" type="text" placeholder="e.g., Deep Cleaning &amp; Laundry" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="agent-profile-services">Specific Services (comma separated, optional)</label>
+            <input id="agent-profile-services" type="text" placeholder="e.g., Room Cleaning, Washing &amp; Ironing" />
+          </div>
+          <div class="form-group">
+            <label for="agent-profile-image">Profile Image URL</label>
+            <input id="agent-profile-image" type="url" placeholder="https://..." />
+          </div>
+          <div class="form-group">
+            <label for="agent-profile-description">About / Bio</label>
+            <textarea id="agent-profile-description" rows="3" placeholder="Describe your service experience..."></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit" id="save-agent-profile" style="background:#0D9F91;border-color:#0D9F91;">Save Profile</button>
+          <p id="agent-profile-message" role="status" aria-live="polite" style="margin-top:10px;font-weight:600;"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script src="../js/agent-profile.js"></script>
+</body>
+</html>

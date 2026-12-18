@@ -1,0 +1,5 @@
+@media (max-width: 640px) {
+  .nav-actions { gap: 8px; }
+  .logo { font-size: 1.2rem; }
+  .section { padding: 48px 0; }
+}

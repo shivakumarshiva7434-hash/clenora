@@ -1,0 +1,216 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Service Details</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="logo"><span class="logo-mark">C</span> Cleanora</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="services.html" class="active">Services</a>
+      </nav>
+      <div class="nav-actions"><a href="auth.html" class="btn btn-primary rd-book-btn">Login/Register</a><button class="mobile-toggle" aria-label="Open navigation" aria-expanded="false">☰</button></div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow" id="svc-badge">Verified Service</span>
+        <h2 id="svc-title">Garden Works</h2>
+        <p id="svc-short-desc">Professional garden cleaning and maintenance services at your doorstep.</p>
+      </div>
+
+      <div class="section-stack" style="grid-template-columns: 1.2fr 0.8fr; gap: 32px;">
+        <article class="panel" style="padding: 24px;">
+          <div class="card-image" style="height: 320px; border-radius: 16px; margin-bottom: 24px; overflow: hidden;">
+            <img id="svc-image" src="images/garden-works.jpg" alt="Garden Works" style="width:100%; height:100%; object-fit:cover;" />
+          </div>
+          
+          <h3 style="font-size: 1.3rem; margin-bottom: 12px; color: var(--text);">About This Service</h3>
+          <p id="svc-full-desc" style="color: var(--muted); line-height: 1.7; margin-bottom: 24px;">
+            Keep your lawn, outdoor green spaces, plants, and trees healthy, clean, and beautifully manicured with our trained garden maintenance specialists.
+          </p>
+
+          <div style="background: #f5fbfa; border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 24px;">
+            <h4 style="margin: 0 0 14px; font-size: 1.05rem; color: var(--primary-dark);">Included In Service:</h4>
+            <ul id="svc-included-list" class="subservices-grid" style="grid-template-columns: repeat(2, 1fr); gap: 10px 16px; font-weight: 500;">
+              <li>✓ Garden Cleaning</li>
+              <li>✓ Lawn Mowing</li>
+              <li>✓ Plant Trimming & Pruning</li>
+              <li>✓ Weed Removal</li>
+              <li>✓ Planting & Repotting</li>
+              <li>✓ Plant Care</li>
+              <li>✓ Garden Watering</li>
+              <li>✓ Tree & Shrub Maintenance</li>
+              <li>✓ Garden Waste Removal</li>
+              <li>✓ Complete Garden Maintenance</li>
+            </ul>
+          </div>
+
+          <div class="meta-row" style="padding-top: 12px; border-top: 1px solid var(--border);">
+            <span>⏱ Duration: <strong id="svc-duration">2.5 hours</strong></span>
+            <span>✦ Guarantee: <strong>100% Quality Care</strong></span>
+          </div>
+        </article>
+
+        <aside class="sidebar-panel" style="padding: 24px;">
+          <h3 style="margin-top: 0; margin-bottom: 6px; font-size: 1.25rem;">Book This Service</h3>
+          <p style="color: var(--muted); font-size: 0.86rem; margin-bottom: 20px;">Complete your details below to schedule a professional specialist.</p>
+          
+          <form id="page-booking-form" class="hkp-booking-form">
+            <div class="form-group">
+              <label>Service</label>
+              <input type="text" id="form-svc-name" name="serviceName" value="Garden Works" readonly style="background: #f7faf9; font-weight: 700;" />
+            </div>
+
+            <div class="form-group">
+              <label>Customer Name *</label>
+              <input type="text" name="customerName" placeholder="Enter your full name" required />
+            </div>
+
+            <div class="form-group">
+              <label>Phone Number *</label>
+              <input type="tel" name="phone" placeholder="Enter 10-digit mobile number" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Date *</label>
+                <input type="date" name="date" id="booking-date-input" required />
+              </div>
+              <div class="form-group">
+                <label>Time Slot *</label>
+                <select name="time" required>
+                  <option value="09:00 AM" selected>09:00 AM</option>
+                  <option value="11:00 AM">11:00 AM</option>
+                  <option value="02:00 PM">02:00 PM</option>
+                  <option value="04:00 PM">04:00 PM</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>City *</label>
+              <input type="text" name="city" value="Bengaluru" required />
+            </div>
+
+            <div class="form-group">
+              <label>Address *</label>
+              <input type="text" name="address" placeholder="House no, street address, locality" required />
+            </div>
+
+            <div class="form-group">
+              <label>Special Instructions</label>
+              <textarea name="instructions" placeholder="Any special notes for the gardener..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; height: 48px; margin-top: 8px;">
+              Confirm Booking <span>→</span>
+            </button>
+          </form>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="logo"><span class="logo-mark">C</span> Cleanora</a>
+        <p>Professional home services, made simple. Book trusted professionals and enjoy a cleaner, happier home.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        
+      </div>
+      <div>
+        <h4>Customer</h4>
+        
+        
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p>hello@cleanora.com</p>
+        <p>+91 98765 43210</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      © 2026 Cleanora. All Rights Reserved.
+    </div>
+  </footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-client.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const demo = window.HKP.getDemoData();
+      const services = demo.services || [];
+      const urlParams = new URLSearchParams(window.location.search);
+      const querySvc = urlParams.get('service') || 'Garden Works';
+
+      if (querySvc.toLowerCase().includes('garden') || querySvc === 'svc-7') {
+        window.location.href = 'garden-services.html';
+        return;
+      }
+      if (querySvc.toLowerCase().includes('cleaning') || querySvc === 'svc-c1') {
+        window.location.href = 'cleaning-services.html';
+        return;
+      }
+      if (querySvc.toLowerCase().includes('laundry') || querySvc === 'svc-l1' || querySvc === 'svc-6') {
+        window.location.href = 'laundry-services.html';
+        return;
+      }
+
+      const svc = services.find(s => 
+        s.name.toLowerCase() === querySvc.toLowerCase() || 
+        s.serviceId === querySvc
+      ) || services[0];
+
+      document.getElementById('svc-title').textContent = svc.name;
+      document.getElementById('svc-short-desc').textContent = svc.description;
+      document.getElementById('svc-image').src = svc.image;
+      document.getElementById('svc-image').alt = svc.name;
+      document.getElementById('svc-duration').textContent = svc.duration;
+      document.getElementById('form-svc-name').value = svc.name;
+
+      if (svc.subServices && svc.subServices.length) {
+        document.getElementById('svc-included-list').innerHTML = svc.subServices.map(item => `<li>✓ ${item}</li>`).join('');
+      }
+
+      const user = window.HKP.getUser() || { name: 'Riya Sharma', phone: '9876543210' };
+      const dateInput = document.getElementById('booking-date-input');
+      const todayStr = new Date().toISOString().split('T')[0];
+      if (dateInput) {
+        dateInput.min = todayStr;
+        dateInput.value = todayStr;
+      }
+
+      const form = document.getElementById('page-booking-form');
+      if (user.name) form.querySelector('[name="customerName"]').value = user.name;
+      if (user.phone) form.querySelector('[name="phone"]').value = user.phone;
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (window.HKP && window.HKP.openBookingModal) {
+          await window.HKP.openBookingModal(svc.name);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

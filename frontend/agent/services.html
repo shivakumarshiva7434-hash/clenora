@@ -1,0 +1,59 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | My Services</title>
+  <meta name="hkp-required-role" content="agent" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/startup-theme.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+  <header class="site-header"><div class="container navbar"><a href="../index.html" class="logo"><span class="logo-mark">C</span> Cleanora</a><nav class="nav-links"><a href="dashboard.html">Dashboard</a><a href="profile.html">Profile</a><a href="services.html" class="active">Services</a><a href="availability.html">Availability</a><a href="booking-requests.html">Requests</a><a href="../help.html">Help &amp; Support</a>
+      </nav><div class="nav-actions"><button class="btn btn-primary mobile-toggle">☰</button><button class="btn btn-outline" data-logout>Logout</button></div></div></header>
+  <main class="section"><div class="container"><div class="section-header"><div><h2>My Services</h2><p>Services listed in your professional profile.</p></div><a href="profile.html" class="btn btn-outline">Update Services</a></div><div class="panel"><div class="table-wrap"><table><thead><tr><th>Service Name</th><th>Status</th></tr></thead><tbody id="agent-services-tbody"><tr><td colspan="2">Loading services...</td></tr></tbody></table></div></div></div></main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/common.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const tbody = document.getElementById('agent-services-tbody');
+      if (!window.db) { tbody.innerHTML = '<tr><td colspan="2">Supabase not configured.</td></tr>'; return; }
+
+      const { data: { session } } = await window.db.auth.getSession();
+      if (!session?.user) { window.location.href = '../auth.html?mode=login'; return; }
+
+      try {
+        const { data: agent, error } = await window.db
+          .from('agent_profiles')
+          .select('services, service_categories, specialization, status, approval_status')
+          .eq('id', session.user.id)
+          .maybeSingle();
+
+        if (error) throw error;
+        if (!agent) {
+          tbody.innerHTML = '<tr><td colspan="2" role="alert">Your professional profile record has not been initialized yet.</td></tr>';
+          return;
+        }
+        const rawServices = Array.isArray(agent.services) ? agent.services : [];
+        const rawCats = Array.isArray(agent.service_categories) ? agent.service_categories : [];
+        const combined = [...new Set([...rawCats, ...rawServices])];
+        const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const isApproved = agent.approval_status === 'approved' && agent.status === 'active';
+        tbody.innerHTML = combined.length
+          ? combined.map(s => `<tr><td><strong>${esc(s)}</strong></td><td><span class="badge ${isApproved ? 'success' : 'warning'}">${esc(isApproved ? 'Active' : 'Saved (Pending Admin Approval)')}</span></td></tr>`).join('')
+          : '<tr><td colspan="2" class="empty-state">No service categories listed yet. <a href="profile.html">Select My Service Categories</a> to receive matching bookings.</td></tr>';
+      } catch (err) {
+        console.error('Could not load services:', err);
+        tbody.innerHTML = '<tr><td colspan="2" role="alert">Could not load your services. Please try again later.</td></tr>';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cleanora | Service Provider Dashboard</title>
+  <meta name="hkp-required-role" content="agent" />
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/agent.css">
+  <link rel="stylesheet" href="../css/startup-theme.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="agent-page agent-dashboard-page">
+
+  <!-- TOP HEADER -->
+  <header class="dash-header">
+    <div class="dash-header-container">
+      <a href="../index.html" class="logo">
+        <span class="logo-mark">C</span> <span>Cleanora Agent</span>
+      </a>
+      <div class="dash-header-actions">
+        <div class="agent-notif-wrap" style="position:relative;">
+          <button type="button" class="agent-notification-bell" id="agent-bell-btn" aria-label="New booking notifications" style="width:40px;height:40px;cursor:pointer;">
+            <i class="fa-regular fa-bell"></i>
+            <span class="agent-notification-count" id="agent-bell-badge" hidden>0</span>
+          </button>
+          <div id="agent-notif-dropdown" style="display:none;position:absolute;right:0;top:48px;width:320px;max-width:90vw;background:#fff;border:1px solid #E1ECEF;border-radius:14px;box-shadow:0 14px 36px rgba(20,45,74,0.18);z-index:500;overflow:hidden;">
+            <div style="padding:12px 16px;background:#F3FAF9;border-bottom:1px solid #E1ECEF;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:0.86rem;color:#142D4A;">
+              <span>Booking Notifications</span>
+              <button type="button" id="agent-mark-read" style="background:none;border:none;color:#0D9F91;font-size:0.76rem;font-weight:700;cursor:pointer;">Mark all read</button>
+            </div>
+            <div id="agent-notif-list" style="max-height:280px;overflow-y:auto;">
+              <div style="padding:16px;text-align:center;color:#607D9B;font-size:0.82rem;">No notifications</div>
+            </div>
+          </div>
+        </div>
+        <div class="user-menu">
+          <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=150&q=80" alt="Agent avatar" class="user-avatar" id="agent-nav-avatar">
+          <span class="user-name" id="agent-nav-name">…</span>
+          <button type="button" class="btn-logout-small" data-logout title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+        <button class="mobile-toggle" id="agent-mobile-menu-btn" aria-label="Toggle navigation">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="dash-wrapper">
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="dash-sidebar" id="agent-sidebar">
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="active">
+          <i class="fa-solid fa-gauge-high"></i> <span>Dashboard</span>
+        </a>
+        <a href="booking-requests.html">
+          <i class="fa-solid fa-list-check"></i> <span>Assigned Jobs</span>
+        </a>
+        <a href="bookings.html">
+          <i class="fa-solid fa-calendar-day"></i> <span>Today's Jobs</span>
+        </a>
+        <a href="bookings.html?filter=upcoming">
+          <i class="fa-solid fa-calendar-week"></i> <span>Upcoming Jobs</span>
+        </a>
+        <a href="bookings.html?filter=completed">
+          <i class="fa-solid fa-circle-check"></i> <span>Completed Jobs</span>
+        </a>
+        <a href="earnings.html">
+          <i class="fa-solid fa-wallet"></i> <span>Earnings</span>
+        </a>
+        <a href="profile.html">
+          <i class="fa-solid fa-star"></i> <span>Ratings &amp; Reviews</span>
+        </a>
+        <a href="availability.html">
+          <i class="fa-solid fa-clock"></i> <span>Availability</span>
+        </a>
+        <a href="../help.html">
+          <i class="fa-solid fa-circle-question"></i> <span>Help &amp; Support</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <button type="button" class="sidebar-logout-btn" data-logout>
+          <i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN DASHBOARD CONTENT -->
+    <main class="dash-main">
+      <!-- WELCOME HEADER -->
+      <div class="dash-welcome">
+        <div>
+          <h1 class="welcome-title">Welcome Back, <span id="agent-welcome-name">…</span>! 👋</h1>
+          <p class="welcome-subtitle">Track your service bookings, manage customer requests and monitor your daily earnings.</p>
+        </div>
+        <div class="date-badge">
+          <i class="fa-regular fa-calendar"></i>
+          <span>Today:</span> <strong id="agent-today-date">-- --- ----</strong>
+        </div>
+      </div>
+
+      <!-- STAT CARDS (4 CARDS) -->
+      <div class="stat-cards-grid">
+        <div class="dash-stat-card">
+          <div class="stat-icon icon-teal">
+            <i class="fa-solid fa-calendar-day"></i>
+          </div>
+          <div class="stat-details">
+            <span class="stat-label">Today's Jobs</span>
+            <h2 class="stat-value" id="agent-stat-today">0</h2>
+            <span class="stat-sub neutral">Scheduled today</span>
+          </div>
+        </div>
+
+        <div class="dash-stat-card">
+          <div class="stat-icon icon-blue">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+          </div>
+          <div class="stat-details">
+            <span class="stat-label">Upcoming Jobs</span>
+            <h2 class="stat-value" id="agent-stat-upcoming">0</h2>
+            <span class="stat-sub neutral">Confirmed jobs</span>
+          </div>
+        </div>
+
+        <div class="dash-stat-card">
+          <div class="stat-icon icon-purple">
+            <i class="fa-solid fa-square-check"></i>
+          </div>
+          <div class="stat-details">
+            <span class="stat-label">Completed Jobs</span>
+            <h2 class="stat-value" id="agent-stat-completed">0</h2>
+            <span class="stat-sub positive">★ Service fulfilled</span>
+          </div>
+        </div>
+
+        <div class="dash-stat-card">
+          <div class="stat-icon icon-orange">
+            <i class="fa-solid fa-indian-rupee-sign"></i>
+          </div>
+          <div class="stat-details">
+            <span class="stat-label">Total Earnings</span>
+            <h2 class="stat-value" id="agent-stat-earnings">₹0</h2>
+            <span class="stat-sub positive">Updated real-time</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- AGENT JOBS & REQUESTS SECTIONS -->
+      <div class="dash-content-grid">
+        <!-- LEFT COLUMN: 3 BOOKING CATEGORIES (PENDING / ACCEPTED / REJECTED) -->
+        <div class="dash-col-left">
+          <div id="agent-setup-alert" style="display:none;margin-bottom:16px;padding:14px 16px;border-radius:12px;font-size:0.9rem;line-height:1.5;"></div>
+          <!-- CATEGORY FILTER / COUNT TABS -->
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;" id="agent-category-tabs" role="tablist" aria-label="Agent booking categories">
+            <button type="button" class="btn btn-primary btn-sm" data-agent-cat="all" style="background:#0D9F91;border-color:#0D9F91;border-radius:20px;padding:7px 15px;font-weight:700;">
+              All Categories
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" data-agent-cat="pending" style="border-radius:20px;padding:7px 15px;font-weight:600;">
+              New Booking Requests <span id="agent-tab-count-pending" style="background:#FFF7ED;color:#EA580C;padding:1px 7px;border-radius:10px;margin-left:4px;">0</span>
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" data-agent-cat="accepted" style="border-radius:20px;padding:7px 15px;font-weight:600;">
+              Accepted Bookings <span id="agent-tab-count-accepted" style="background:#F0FDF4;color:#16A34A;padding:1px 7px;border-radius:10px;margin-left:4px;">0</span>
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" data-agent-cat="rejected" style="border-radius:20px;padding:7px 15px;font-weight:600;">
+              Rejected Bookings <span id="agent-tab-count-rejected" style="background:#FEF2F2;color:#DC2626;padding:1px 7px;border-radius:10px;margin-left:4px;">0</span>
+            </button>
+          </div>
+
+          <!-- 1. NEW BOOKING REQUESTS (PENDING) -->
+          <div class="dash-section" id="agent-section-pending">
+            <div class="section-header-flex">
+              <h3 class="section-heading" style="display:flex;align-items:center;gap:8px;">
+                New Booking Requests
+                <span id="agent-count-pending" style="background:#FFF7ED;color:#EA580C;border:1px solid #FDBA74;font-size:0.78rem;font-weight:800;padding:2px 9px;border-radius:99px;">0</span>
+              </h3>
+              <a href="booking-requests.html" class="view-all-link">View All Requests <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+            <div id="agent-requests-container">
+              <div class="empty-state-card">
+                <i class="fa-solid fa-clipboard-check"></i>
+                <p>Loading incoming booking requests...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. ACCEPTED BOOKINGS (CONFIRMED & ACTIVE) -->
+          <div class="dash-section" id="agent-section-accepted">
+            <div class="section-header-flex">
+              <h3 class="section-heading" style="display:flex;align-items:center;gap:8px;">
+                Accepted Bookings
+                <span id="agent-count-accepted" style="background:#F0FDF4;color:#16A34A;border:1px solid #BBF7D0;font-size:0.78rem;font-weight:800;padding:2px 9px;border-radius:99px;">0</span>
+              </h3>
+              <a href="bookings.html" class="view-all-link">View All Bookings <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+            <div id="agent-active-jobs-container">
+              <div class="empty-state-card">
+                <i class="fa-solid fa-toolbox"></i>
+                <p>No accepted bookings assigned yet.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. REJECTED BOOKINGS -->
+          <div class="dash-section" id="agent-section-rejected">
+            <div class="section-header-flex">
+              <h3 class="section-heading" style="display:flex;align-items:center;gap:8px;">
+                Rejected Bookings
+                <span id="agent-count-rejected" style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;font-size:0.78rem;font-weight:800;padding:2px 9px;border-radius:99px;">0</span>
+              </h3>
+            </div>
+            <div id="agent-rejected-container">
+              <div class="empty-state-card">
+                <i class="fa-regular fa-circle-xmark"></i>
+                <p>No rejected booking requests.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: PERFORMANCE & REVIEWS -->
+        <div class="dash-col-right">
+          <!-- RATING SUMMARY CARD -->
+          <div class="side-info-card">
+            <div class="side-card-header">
+              <i class="fa-solid fa-star icon-orange-sm"></i>
+              <h4>Rating &amp; Performance</h4>
+            </div>
+            <div class="agent-rating-box">
+              <span class="rating-large" id="agent-avg-rating">4.9</span>
+              <div class="rating-stars-static">
+                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+              </div>
+              <span class="rating-sub" id="agent-review-count">Based on 18 reviews</span>
+            </div>
+          </div>
+
+          <!-- QUICK LINKS CARD -->
+          <div class="side-info-card">
+            <div class="side-card-header">
+              <i class="fa-solid fa-bolt icon-teal-sm"></i>
+              <h4>Quick Navigation</h4>
+            </div>
+            <div class="quick-nav-list">
+              <a href="booking-requests.html" class="nav-item-link"><i class="fa-solid fa-list"></i> Job Requests</a>
+              <a href="earnings.html" class="nav-item-link"><i class="fa-solid fa-wallet"></i> Earnings Breakdown</a>
+              <a href="availability.html" class="nav-item-link"><i class="fa-solid fa-calendar-check"></i> Update Availability</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- FIREBASE & JS SCRIPTS -->
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script src="../js/agent-dashboard.js"></script>
+</body>
+</html>

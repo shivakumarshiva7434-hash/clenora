@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Admin Agent Management</title>
+  <meta name="hkp-required-role" content="admin" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+  <link rel="stylesheet" href="../css/startup-theme.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body style="background:#F3FAF9;">
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="../index.html" class="logo"><span class="logo-mark">C</span> Cleanora Admin</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="customers.html">Customers</a>
+        <a class="active" href="agents.html">Agents</a>
+        <a href="bookings.html">Bookings</a>
+        <a href="services.html">Services</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-primary mobile-toggle" aria-label="Menu">☰</button>
+        <button class="btn btn-outline" data-logout>Logout</button>
+      </div>
+    </div>
+  </header>
+  <main class="section">
+    <div class="container admin-layout">
+      <aside class="admin-sidebar">
+        <h3>Admin Panel</h3>
+        <a href="dashboard.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+        <a href="customers.html"><i class="fa-solid fa-users"></i> Customers</a>
+        <a class="active" href="agents.html"><i class="fa-solid fa-user-gear"></i> Agents</a>
+        <a href="bookings.html"><i class="fa-solid fa-calendar-days"></i> Bookings</a>
+        <a href="services.html"><i class="fa-solid fa-list-check"></i> Services</a>
+        <a href="availability.html"><i class="fa-regular fa-clock"></i> Agent Availability</a>
+        <a href="revenue.html"><i class="fa-solid fa-coins"></i> Payments &amp; Revenue</a>
+        <a href="reports.html"><i class="fa-solid fa-chart-pie"></i> Reports</a>
+        <a href="profile.html"><i class="fa-solid fa-user-shield"></i> Profile</a>
+        <a href="#" data-logout><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </aside>
+      <div>
+        <div class="section-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h2>Agent Management</h2>
+            <p>View agent profiles, saved availability, job performance, and approve/activate accounts.</p>
+          </div>
+          <input type="text" id="agent-search-input" placeholder="Search agent name, email, or service..." style="padding:10px 14px;border:1px solid #E1ECEF;border-radius:10px;min-width:240px;background:#fff;font-family:inherit;" />
+        </div>
+        <div class="panel table-wrap" style="background:#fff;border:1px solid #E1ECEF;border-radius:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Agent &amp; Contact</th>
+                <th>Services &amp; Availability</th>
+                <th>Jobs &amp; Performance</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-agents-tbody"><tr><td colspan="5">Loading agents...</td></tr></tbody>
+          </table>
+          <p id="admin-agents-message" role="status" aria-live="polite" style="margin-top:10px;font-weight:600;"></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script src="../js/admin-agents.js"></script>
+</body>
+</html>

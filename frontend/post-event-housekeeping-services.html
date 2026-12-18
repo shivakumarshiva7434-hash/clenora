@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Post-Event Housekeeping</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/startup-theme.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="logo"><span class="logo-mark">C</span> Cleanora</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="services.html" class="active">Services</a>
+        </nav>
+      <div class="nav-actions">
+
+        <a href="auth.html" class="btn btn-primary rd-book-btn">Login/Register</a><button class="mobile-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="garden-services-hero">
+        <span class="eyebrow">Housekeeping Works</span>
+        <h1>Post-Event Housekeeping</h1>
+        <p>Professional cleanup and organization after parties, functions, and events.</p>
+      </div>
+
+      <div class="garden-cards-grid" id="post-event-cards-container">
+        <!-- Post-Event Service Cards rendered dynamically -->
+      </div>
+
+      <!-- Sticky Action Bar -->
+      <aside class="garden-action-bar" id="post-event-action-bar" style="margin-top: 30px;">
+        <div class="garden-action-info" id="selection-status-text">
+          <strong style="font-size: 1.1rem; color: var(--text); display: block;">No Service Selected</strong>
+          <span style="font-size: 0.86rem; color: var(--muted);">Click "+ Add Service" on any 1, 2, or more housekeeping services above to proceed.</span>
+        </div>
+        <button type="button" class="btn btn-primary garden-action-btn" id="book-selected-btn" disabled style="opacity: 0.6; cursor: not-allowed;">
+          Book Selected Services →
+        </button>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="logo"><span class="logo-mark">C</span> Cleanora</a>
+        <p>Premium housekeeping services, made simple. Book trusted professionals for a spotlessly clean, comfortable space.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        
+      </div>
+      <div>
+        <h4>Customer</h4>
+        
+        
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p>hello@cleanora.com</p>
+        <p>+91 98765 43210</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      © 2026 Cleanora. All Rights Reserved.
+    </div>
+  </footer>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/multi-category-cart.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const itemsList = window.HKP.postEventHousekeepingServicesList || [];
+      const container = document.getElementById('post-event-cards-container');
+      const selectionText = document.getElementById('selection-status-text');
+      const bookBtn = document.getElementById('book-selected-btn');
+
+      function renderCards() {
+        container.innerHTML = itemsList.map((item) => {
+          const isSelected = window.HKP.MultiCart.hasService(item.id);
+          const priceStr = item.price ? `₹${item.price.toLocaleString('en-IN')}` : '';
+          return `
+            <article class="garden-card ${isSelected ? 'selected-card' : ''}" data-id="${item.id}" style="display:flex; flex-direction:column; height: 100%; position:relative;">
+              <div class="garden-card-img-wrap" style="height:200px; position:relative;">
+                <img src="${item.image}" alt="${item.name}" loading="lazy" style="width:100%; height:100%; object-fit:cover;" />
+                <div class="garden-card-badge">✓ Added</div>
+                ${priceStr ? `<div class="price-pill">${priceStr}</div>` : ''}
+              </div>
+              <div class="garden-card-body" style="flex:1; display:flex; flex-direction:column;">
+                <h3 class="garden-card-title">${item.title}</h3>
+                <p class="garden-card-desc">${item.description}</p>
+                <div class="service-meta-row" style="margin:8px 0;">
+                  ${item.duration ? `<span class="meta-chip"><i class="fa-regular fa-clock"></i> ${item.duration}</span>` : ''}
+                  ${priceStr ? `<span class="meta-chip price-chip"><i class="fa-solid fa-indian-rupee-sign"></i> ${priceStr}</span>` : ''}
+                </div>
+                <div class="card-actions" style="margin-top:auto; padding-top:10px;">
+                  <button type="button" class="garden-select-btn" data-select-id="${item.id}">
+                    ${isSelected ? '✓ Added (Click to remove)' : '+ Add Service'}
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.garden-card').forEach(card => {
+          card.addEventListener('click', () => toggleItemSelection(card.getAttribute('data-id')));
+        });
+
+        container.querySelectorAll('.garden-select-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleItemSelection(btn.getAttribute('data-select-id'));
+          });
+        });
+      }
+
+      function toggleItemSelection(itemId) {
+        const item = itemsList.find(c => c.id === itemId);
+        if (!item) return;
+        window.HKP.MultiCart.toggleService({ ...item, category: 'Housekeeping Services', hasEventType: true });
+        renderCards();
+        updateActionBar();
+      }
+
+      function updateActionBar() {
+        window.HKP.MultiCart.renderActionBar(selectionText, bookBtn, {
+          categoryLabel: 'Housekeeping Services',
+          onCartChange: () => {
+            renderCards();
+            updateActionBar();
+          }
+        });
+      }
+
+      bookBtn.addEventListener('click', () => {
+        window.HKP.MultiCart.proceedToCheckout();
+      });
+
+      renderCards();
+      updateActionBar();
+      window.HKP?.syncCatalogFromSupabase?.().then((updated) => {
+        if (updated) {
+          renderCards();
+          updateActionBar();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

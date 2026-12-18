@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Notifications</title>
+  <meta name="description" content="View your Cleanora booking updates and service notifications." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/customer.css" />
+  <link rel="stylesheet" href="../css/customer-dashboard-extra.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body.cust-page { font-family: 'Inter', system-ui, sans-serif; background: #F3FAF9; color: #142D4A; min-height: 100vh; }
+    .cp-topbar { background: #fff; height: 66px; border-bottom: 1px solid #E1ECEF; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; position: sticky; top: 0; z-index: 100; }
+    .cp-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: 'Poppins', sans-serif; font-size: 1.25rem; font-weight: 800; color: #142D4A; }
+    .cp-logo .lm { width: 34px; height: 34px; background: linear-gradient(135deg, #0D9F91, #087F74); color: #fff; border-radius: 9px; display: grid; place-items: center; font-size: 1rem; font-weight: 900; }
+    .cp-logout-btn { padding: 7px 16px; background: transparent; border: 1px solid #E1ECEF; border-radius: 8px; color: #607D9B; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .cp-logout-btn:hover { border-color: #ef4444; color: #ef4444; }
+    .cp-layout { display: grid; grid-template-columns: 248px 1fr; min-height: calc(100vh - 66px); }
+    .cp-sidebar { background: #142D4A; padding: 20px 12px; position: sticky; top: 66px; min-height: calc(100vh - 66px); }
+    .cp-main { padding: 28px 30px; max-width: 800px; }
+    .cp-page-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    .cp-page-title { font-family: 'Poppins', sans-serif; font-size: 1.5rem; font-weight: 700; color: #142D4A; }
+    .cp-mark-all-btn { padding: 7px 16px; background: transparent; border: 1px solid #0D9F91; border-radius: 8px; color: #0D9F91; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .cp-mark-all-btn:hover { background: #0D9F91; color: #fff; }
+    /* Notifications */
+    .cp-notif-card {
+      background: #fff; border: 1px solid #E1ECEF;
+      border-radius: 14px; padding: 16px 20px;
+      margin-bottom: 12px;
+      display: flex; align-items: flex-start; gap: 14px;
+      box-shadow: 0 2px 8px rgba(20,45,74,0.04);
+      transition: all 0.2s; cursor: pointer;
+    }
+    .cp-notif-card:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(20,45,74,0.08); }
+    .cp-notif-card.unread { border-left: 4px solid #0D9F91; background: #F9FDFC; }
+    .cp-notif-card.unread .cp-notif-icon { background: #e6f6f5; color: #0D9F91; }
+    .cp-notif-icon { width: 42px; height: 42px; border-radius: 50%; background: #F3FAF9; color: #607D9B; display: grid; place-items: center; font-size: 1rem; flex-shrink: 0; }
+    .cp-notif-content { flex: 1; min-width: 0; }
+    .cp-notif-title { font-size: 0.9rem; font-weight: 700; color: #142D4A; margin-bottom: 3px; }
+    .cp-notif-msg { font-size: 0.83rem; color: #607D9B; line-height: 1.5; }
+    .cp-notif-time { font-size: 0.76rem; color: #94a3b8; margin-top: 5px; }
+    .cp-notif-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+    .cp-unread-dot { width: 9px; height: 9px; border-radius: 50%; background: #0D9F91; }
+    .cp-view-link { font-size: 0.78rem; font-weight: 600; color: #0D9F91; text-decoration: none; white-space: nowrap; }
+    .cp-view-link:hover { text-decoration: underline; }
+    /* Empty */
+    .cp-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; text-align: center; }
+    .cp-empty i { font-size: 2.8rem; color: #c8d9e6; margin-bottom: 14px; }
+    .cp-empty h3 { font-size: 1.05rem; font-weight: 700; color: #142D4A; margin-bottom: 6px; }
+    .cp-empty p { color: #607D9B; font-size: 0.88rem; }
+    /* Loading */
+    .cp-loading { padding: 40px; text-align: center; color: #94a3b8; }
+    .cp-loading i { font-size: 1.8rem; display: block; margin-bottom: 10px; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 900px) { .cp-layout { grid-template-columns: 1fr; } .cp-sidebar { display: none; } .cp-main { padding: 20px 16px; } }
+  </style>
+</head>
+<body class="cust-page">
+  <header class="cp-topbar">
+    <a href="../index.html" class="cp-logo"><div class="lm">C</div><span>Cleanora</span></a>
+    <button class="cp-logout-btn" data-logout type="button"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+  </header>
+  <div class="cp-layout">
+    <aside class="cp-sidebar" id="customer-sidebar"></aside>
+    <main class="cp-main">
+      <div class="cp-page-head">
+        <h1 class="cp-page-title">Notifications</h1>
+        <button class="cp-mark-all-btn" id="mark-all-read-btn">
+          <i class="fa-solid fa-check-double"></i> Mark All as Read
+        </button>
+      </div>
+      <div id="notification-list">
+        <div class="cp-loading"><i class="fa-solid fa-spinner"></i>Loading notifications…</div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/customer-portal.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      document.querySelectorAll('[data-logout]').forEach(b => b.addEventListener('click', () => window.HKP?.logout?.()));
+
+      const list = document.getElementById('notification-list');
+      const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+      if (!window.db) { list.innerHTML = '<div class="cp-loading">Supabase not configured.</div>'; return; }
+
+      const { data: { session } } = await window.db.auth.getSession();
+      if (!session?.user) { window.location.replace('../auth.html?mode=login'); return; }
+      const userId = session.user.id;
+
+      function getNotifIcon(type) {
+        if (!type) return 'fa-bell';
+        const t = type.toLowerCase();
+        if (t.includes('booking_request')) return 'fa-calendar-plus';
+        if (t.includes('confirmed'))        return 'fa-calendar-check';
+        if (t.includes('assigned'))         return 'fa-user-check';
+        if (t.includes('started'))          return 'fa-play';
+        if (t.includes('completed'))        return 'fa-circle-check';
+        if (t.includes('cancelled'))        return 'fa-xmark-circle';
+        if (t.includes('new_booking'))      return 'fa-calendar-plus';
+        return 'fa-bell';
+      }
+
+      function timeAgo(dateStr) {
+        if (!dateStr) return '';
+        const diff = Date.now() - new Date(dateStr).getTime();
+        const mins = Math.floor(diff / 60000);
+        if (mins < 2) return 'Just now';
+        if (mins < 60) return `${mins} min ago`;
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24) return `${hrs} hour${hrs > 1 ? 's' : ''} ago`;
+        const days = Math.floor(hrs / 24);
+        if (days < 7) return `${days} day${days > 1 ? 's' : ''} ago`;
+        return new Date(dateStr).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+      }
+
+      let notificationsList = [];
+
+      const renderNotifications = async () => {
+        const { data, error } = await window.db
+          .from('notifications').select('*')
+          .eq('recipient_id', userId)
+          .order('created_at', { ascending: false });
+        if (error) { list.innerHTML = '<div class="cp-loading" style="color:#ef4444;">Could not load notifications.</div>'; return; }
+
+        notificationsList = data || [];
+        if (!notificationsList.length) {
+          list.innerHTML = `<div class="cp-empty">
+            <i class="fa-regular fa-bell-slash"></i>
+            <h3>No notifications yet</h3>
+            <p>You'll be notified here when your booking status changes or an agent is assigned.</p>
+          </div>`;
+          return;
+        }
+
+        list.innerHTML = notificationsList.map(n => {
+          const unread = !n.is_read;
+          const bookingRef = n.booking_id || n.booking_doc_id;
+          const detailUrl = bookingRef ? `booking-details.html?id=${encodeURIComponent(bookingRef)}` : '';
+          const icon = getNotifIcon(n.type);
+          return `<div class="cp-notif-card ${unread ? 'unread' : ''}"
+            data-notif-id="${esc(String(n.id))}"
+            ${detailUrl ? `onclick="markAndNavigate('${esc(String(n.id))}', '${detailUrl}')"` : ''}>
+            <div class="cp-notif-icon"><i class="fa-solid ${icon}"></i></div>
+            <div class="cp-notif-content">
+              <div class="cp-notif-title">${esc(n.title || 'Notification')}</div>
+              <div class="cp-notif-msg">${esc(n.message || '')}</div>
+              <div class="cp-notif-time">${timeAgo(n.created_at)}</div>
+            </div>
+            <div class="cp-notif-right">
+              ${unread ? '<div class="cp-unread-dot"></div>' : ''}
+              ${detailUrl ? `<a class="cp-view-link" href="${detailUrl}" onclick="event.stopPropagation()">View →</a>` : ''}
+            </div>
+          </div>`;
+        }).join('');
+      };
+
+      window.markAndNavigate = async (notifId, url) => {
+        const n = notificationsList.find(x => String(x.id) === notifId);
+        if (n && !n.is_read) {
+          try {
+            await window.db.from('notifications').update({ is_read: true }).eq('id', notifId).eq('recipient_id', userId);
+          } catch (e) { /* silent */ }
+        }
+        window.location.href = url;
+      };
+
+      // Mark all as read
+      document.getElementById('mark-all-read-btn')?.addEventListener('click', async () => {
+        try {
+          await window.db.from('notifications').update({ is_read: true }).eq('recipient_id', userId).eq('is_read', false);
+          window.HKP?.showToast?.('All notifications marked as read.', 'success');
+          await renderNotifications();
+        } catch (e) { window.HKP?.showToast?.('Failed to update notifications.', 'error'); }
+      });
+
+      await renderNotifications();
+
+      // Realtime
+      const channel = window.db.channel(`notif-${userId}`)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `recipient_id=eq.${userId}` }, renderNotifications)
+        .subscribe();
+      window.addEventListener('beforeunload', () => { try { window.db.removeChannel(channel); } catch(e) {} });
+    });
+  </script>
+</body>
+</html>

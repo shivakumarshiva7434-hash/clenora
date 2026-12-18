@@ -1,0 +1,253 @@
+/* ============================================================
+   CLEANORA — Additional Dashboard & Customer Portal Styles
+   Appended to customer.css
+   ============================================================ */
+
+/* ── Global Status Badges (used across all pages) ─── */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.status-badge.status-pending,
+.status-badge.status-waiting-for-professional {
+  background: #FFF7ED; color: #c2410c;
+}
+.status-badge.status-confirmed,
+.status-badge.status-booking-confirmed {
+  background: #EFF6FF; color: #1d4ed8;
+}
+.status-badge.status-assigned,
+.status-badge.status-agent-assigned,
+.status-badge.status-provider-assigned,
+.status-badge.status-accepted,
+.status-badge.status-provider-accepted {
+  background: #F0FDF4; color: #15803d;
+}
+.status-badge.status-in-progress,
+.status-badge.status-work-started,
+.status-badge.status-provider-on-the-way,
+.status-badge.status-provider-arrived {
+  background: #E0F2FE; color: #0369a1;
+}
+.status-badge.status-completed,
+.status-badge.status-work-completed {
+  background: #F0FDF4; color: #16a34a;
+}
+.status-badge.status-cancelled,
+.status-badge.status-canceled {
+  background: #FFF1F2; color: #be123c;
+}
+.status-badge.status-rejected {
+  background: #FFF1F2; color: #be123c;
+}
+
+/* ── Badge generic (used in common.js) ─── */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 0.73rem; font-weight: 700; white-space: nowrap;
+}
+.badge.info { background: #e0f2fe; color: #0284c7; }
+.badge.success { background: #dcfce7; color: #16a34a; }
+.badge.warning { background: #fef9c3; color: #a16207; }
+.badge.danger { background: #fef2f2; color: #dc2626; }
+
+/* ── Panel (used in booking-details.js) ─── */
+.panel {
+  background: #fff; border: 1px solid #E1ECEF;
+  border-radius: 14px; padding: 22px;
+  box-shadow: 0 2px 8px rgba(20,45,74,0.04);
+  margin-bottom: 16px;
+}
+.panel h2 { font-family: 'Poppins', sans-serif; font-size: 1.2rem; margin-bottom: 12px; }
+.panel h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
+.panel p { font-size: 0.9rem; color: #142D4A; margin-bottom: 8px; }
+.panel strong { font-weight: 700; }
+
+/* ── Booking cancelled note ─── */
+.booking-cancelled-note {
+  color: #be123c; font-size: 0.85rem; font-weight: 600;
+  padding: 8px 0; margin-top: 8px;
+}
+
+/* ── Toast container ─── */
+.toast-container {
+  position: fixed; top: 20px; right: 20px;
+  display: flex; flex-direction: column; gap: 8px;
+  z-index: 9999; pointer-events: none;
+}
+.toast {
+  padding: 12px 20px; border-radius: 10px;
+  font-size: 0.88rem; font-weight: 600;
+  color: #fff; min-width: 220px; max-width: 340px;
+  animation: toastIn 0.3s ease, toastOut 0.3s ease 2.2s;
+  pointer-events: all;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+}
+.toast.success { background: #16a34a; }
+.toast.error { background: #dc2626; }
+.toast.info { background: #0284c7; }
+.toast.warning { background: #d97706; }
+@keyframes toastIn { from { opacity:0; transform:translateX(30px); } to { opacity:1; transform:translateX(0); } }
+@keyframes toastOut { from { opacity:1; transform:translateX(0); } to { opacity:0; transform:translateX(30px); } }
+
+/* ── Table global ─── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+table th {
+  background: #F3FAF9; color: #607D9B;
+  font-size: 0.76rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.04em;
+  padding: 12px 16px; text-align: left;
+  border-bottom: 1px solid #E1ECEF;
+}
+table td {
+  padding: 13px 16px; border-bottom: 1px solid #F3FAF9;
+  color: #142D4A; vertical-align: middle;
+}
+table tr:last-child td { border-bottom: none; }
+table tr:hover td { background: #F9FDFC; }
+
+/* ── Form elements global ─── */
+.form-group { margin-bottom: 16px; }
+.form-group label {
+  display: block; font-size: 0.84rem; font-weight: 600;
+  color: #607D9B; margin-bottom: 6px;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%; padding: 10px 14px;
+  background: #F3FAF9; border: 1px solid #E1ECEF;
+  border-radius: 9px; font-size: 0.9rem;
+  font-family: inherit; color: #142D4A;
+  outline: none; transition: all 0.2s;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #0D9F91; background: #fff;
+  box-shadow: 0 0 0 3px rgba(13,159,145,0.1);
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* ── Btn base ─── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 18px; border-radius: 9px;
+  font-size: 0.9rem; font-weight: 600;
+  cursor: pointer; text-decoration: none;
+  border: 1px solid transparent; transition: all 0.2s;
+}
+.btn-primary {
+  background: linear-gradient(135deg,#0D9F91,#087F74);
+  color: #fff; border-color: transparent;
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(13,159,145,0.3); }
+.btn-outline {
+  background: transparent; color: #607D9B;
+  border-color: #E1ECEF;
+}
+.btn-outline:hover { border-color: #0D9F91; color: #0D9F91; }
+.btn-sm { padding: 6px 14px; font-size: 0.82rem; }
+.btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none !important; }
+
+/* ── Empty state (used in portal.js) ─── */
+.empty-state-card {
+  display: flex; flex-direction: column;
+  align-items: center; padding: 36px 20px;
+  text-align: center; color: #94a3b8;
+}
+
+/* ── Provider card ─── */
+.provider-card {
+  display: flex; gap: 16px; align-items: flex-start;
+  padding: 16px; border-radius: 12px;
+  background: #F3FAF9; border: 1px solid #E1ECEF;
+  margin: 14px 0;
+}
+.provider-card img {
+  width: 56px; height: 56px; border-radius: 50%;
+  object-fit: cover;
+}
+
+/* ── Rating stars ─── */
+.rating-stars { display: inline-flex; gap: 6px; }
+.rating-stars button {
+  border: none; background: none;
+  font-size: 1.6rem; cursor: pointer;
+  color: #e2e8f0; padding: 0; transition: color 0.15s;
+}
+.rating-stars button.selected,
+.rating-stars button:hover { color: #f59e0b; }
+
+/* ── Booking timeline ─── */
+.booking-timeline { list-style: none; padding: 0; margin: 0; }
+.booking-timeline-step {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 9px 0; position: relative; color: #94a3b8;
+}
+.booking-timeline-step:not(:last-child)::before {
+  content: ''; position: absolute;
+  left: 7px; top: 24px; bottom: -9px;
+  width: 2px; background: #E1ECEF;
+}
+.booking-timeline-step.done { color: #142D4A; }
+.booking-timeline-step.done::before { background: #0D9F91; }
+.booking-timeline-step.active {
+  color: #0D9F91; font-weight: 700;
+}
+.booking-timeline-dot {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid #E1ECEF; background: #fff;
+  flex-shrink: 0; margin-top: 2px;
+}
+.booking-timeline-step.done .booking-timeline-dot {
+  background: #0D9F91; border-color: #0D9F91;
+}
+.booking-timeline-step.active .booking-timeline-dot {
+  border-color: #0D9F91;
+  box-shadow: 0 0 0 3px rgba(13,159,145,0.2);
+}
+.booking-timeline-label { font-size: 0.86rem; }
+
+/* ── Section header ─── */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.section-header h2 {
+  font-family: 'Poppins', sans-serif; font-size: 1.4rem; font-weight: 700;
+}
+
+/* ── Floating help widget fixes ─── */
+#hkp-floating-help-btn {
+  position: fixed; bottom: 24px; right: 24px;
+  background: linear-gradient(135deg, #0D9F91, #087F74);
+  color: #fff; border: none; border-radius: 20px;
+  padding: 10px 18px; font-size: 0.88rem; font-weight: 600;
+  cursor: pointer; z-index: 1000;
+  box-shadow: 0 4px 16px rgba(13,159,145,0.35);
+  display: flex; align-items: center; gap: 6px;
+  transition: all 0.2s;
+}
+#hkp-floating-help-btn:hover { transform: translateY(-2px); }
+#hkp-floating-help-panel {
+  position: fixed; bottom: 76px; right: 24px;
+  width: 300px; background: #fff;
+  border: 1px solid #E1ECEF; border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(20,45,74,0.15);
+  z-index: 1000; display: none;
+}
+#hkp-floating-help-panel.open { display: block; }
+
+@media (max-width: 540px) {
+  .form-row { grid-template-columns: 1fr; }
+}

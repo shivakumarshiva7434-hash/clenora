@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Admin Reports &amp; Analytics</title>
+  <meta name="hkp-required-role" content="admin" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+  <link rel="stylesheet" href="../css/startup-theme.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    .reports-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 22px; }
+    .report-card { background: #fff; border: 1px solid #E1ECEF; border-radius: 14px; padding: 20px; }
+    .report-card h3 { margin: 0 0 14px; color: #142D4A; font-size: 1.05rem; }
+    .metric-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px dashed #E1ECEF; font-size: 0.92rem; }
+    .metric-row:last-child { border-bottom: none; }
+    .cat-bar-track { height: 10px; background: #F3FAF9; border-radius: 999px; overflow: hidden; margin-top: 6px; border: 1px solid #E1ECEF; }
+    .cat-bar-fill { height: 100%; background: linear-gradient(90deg, #0D9F91, #142D4A); border-radius: 999px; }
+  </style>
+</head>
+<body style="background:#F3FAF9;">
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="../index.html" class="logo"><span class="logo-mark">C</span> Cleanora Admin</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="customers.html">Customers</a>
+        <a href="agents.html">Agents</a>
+        <a href="bookings.html">Bookings</a>
+        <a href="services.html">Services</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-primary mobile-toggle" aria-label="Menu">☰</button>
+        <button class="btn btn-outline" data-logout>Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container admin-layout">
+      <aside class="admin-sidebar">
+        <h3>Admin Panel</h3>
+        <a href="dashboard.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+        <a href="customers.html"><i class="fa-solid fa-users"></i> Customers</a>
+        <a href="agents.html"><i class="fa-solid fa-user-gear"></i> Agents</a>
+        <a href="bookings.html"><i class="fa-solid fa-calendar-days"></i> Bookings</a>
+        <a href="services.html"><i class="fa-solid fa-list-check"></i> Services</a>
+        <a href="availability.html"><i class="fa-regular fa-clock"></i> Agent Availability</a>
+        <a href="revenue.html"><i class="fa-solid fa-coins"></i> Payments &amp; Revenue</a>
+        <a class="active" href="reports.html"><i class="fa-solid fa-chart-pie"></i> Reports</a>
+        <a href="profile.html"><i class="fa-solid fa-user-shield"></i> Profile</a>
+        <a href="#" data-logout><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </aside>
+
+      <div>
+        <div class="section-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h2>Reports &amp; Performance Analytics</h2>
+            <p>Live booking conversion, category demand, agent completion performance, and CSV report export.</p>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <a href="complaints.html" class="btn btn-outline"><i class="fa-regular fa-comment-dots"></i> Customer Complaints</a>
+            <button type="button" id="btn-export-csv" class="btn btn-primary"><i class="fa-solid fa-download"></i> Export Bookings CSV</button>
+          </div>
+        </div>
+
+        <div class="reports-grid">
+          <div class="report-card">
+            <h3>Booking Status Breakdown</h3>
+            <div id="rep-status-breakdown"><p style="color:#607D9B;">Loading analytics...</p></div>
+          </div>
+
+          <div class="report-card">
+            <h3>Demand by Service Category</h3>
+            <div id="rep-category-breakdown"><p style="color:#607D9B;">Loading category metrics...</p></div>
+          </div>
+        </div>
+
+        <div class="panel table-wrap" style="background:#fff;border:1px solid #E1ECEF;border-radius:14px;">
+          <div style="padding:16px 18px;border-bottom:1px solid #E1ECEF;">
+            <h3 style="margin:0;color:#142D4A;">Agent Performance Summary</h3>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Agent Name</th>
+                <th>Total Assigned</th>
+                <th>Confirmed / Active</th>
+                <th>Completed Jobs</th>
+                <th>Rejected</th>
+                <th>Completed Revenue</th>
+              </tr>
+            </thead>
+            <tbody id="rep-agent-tbody">
+              <tr><td colspan="6" style="text-align:center;padding:24px;">Loading agent performance...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script src="../js/common.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      let bookings = [];
+      let agents = [];
+      let profilesById = new Map();
+
+      async function loadReports() {
+        if (!window.db) return;
+        try {
+          const [bRes, pRes] = await Promise.all([
+            window.db.from('bookings').select('*').order('created_at', { ascending: false }),
+            window.db.from('profiles').select('*')
+          ]);
+          if (bRes.error) throw bRes.error;
+          bookings = bRes.data || [];
+          const allProfiles = pRes.data || [];
+          agents = allProfiles.filter(p => p.role === 'agent');
+          profilesById = new Map(allProfiles.map(p => [p.id, p]));
+
+          renderStatusReport();
+          renderCategoryReport();
+          renderAgentLeaderboard();
+        } catch (err) {
+          console.error('[Cleanora Admin Reports]', err);
+        }
+      }
+
+      function renderStatusReport() {
+        const counts = {
+          'Pending Confirmation': 0,
+          'Confirmed': 0,
+          'In Progress': 0,
+          'Completed': 0,
+          'Rejected': 0,
+          'Cancelled': 0
+        };
+        bookings.forEach(b => {
+          const st = window.HKP.normalizeBookingStatus(b);
+          counts[st] = (counts[st] || 0) + 1;
+        });
+        const total = bookings.length || 1;
+        const container = document.getElementById('rep-status-breakdown');
+        container.innerHTML = Object.entries(counts).map(([label, count]) => {
+          const pct = Math.round((count / total) * 100);
+          return `
+            <div style="margin-bottom:10px;">
+              <div class="metric-row" style="padding:2px 0;border:none;">
+                <span style="font-weight:600;color:#142D4A;">${esc(label)}</span>
+                <span style="color:#607D9B;"><strong>${count}</strong> (${bookings.length ? pct : 0}%)</span>
+              </div>
+              <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${bookings.length ? pct : 0}%"></div></div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderCategoryReport() {
+        const categories = [
+          'Cleaning Works',
+          'Laundry Services',
+          'Gardening Services',
+          'Housekeeping Services',
+          'Home Shifting Services'
+        ];
+        const catCounts = Object.fromEntries(categories.map(c => [c, 0]));
+
+        bookings.forEach(b => {
+          const cats = window.HKP.getBookingCategories(b);
+          if (cats.length) {
+            cats.forEach(c => {
+              const matched = categories.find(known => known.toLowerCase() === String(c).toLowerCase()) || c;
+              catCounts[matched] = (catCounts[matched] || 0) + 1;
+            });
+          } else if (b.service_category) {
+            catCounts[b.service_category] = (catCounts[b.service_category] || 0) + 1;
+          }
+        });
+
+        const maxVal = Math.max(1, ...Object.values(catCounts));
+        const container = document.getElementById('rep-category-breakdown');
+        container.innerHTML = Object.entries(catCounts).map(([cat, count]) => {
+          const widthPct = Math.round((count / maxVal) * 100);
+          return `
+            <div style="margin-bottom:10px;">
+              <div class="metric-row" style="padding:2px 0;border:none;">
+                <span style="font-weight:600;color:#142D4A;">${esc(cat)}</span>
+                <span style="color:#0D9F91;font-weight:700;">${count} bookings</span>
+              </div>
+              <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${widthPct}%"></div></div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAgentLeaderboard() {
+        const tbody = document.getElementById('rep-agent-tbody');
+        if (!agents.length) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:#607D9B;">No agents registered yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = agents.map(a => {
+          const mine = bookings.filter(b => b.agent_id === a.id);
+          let active = 0, completed = 0, rejected = 0, rev = 0;
+          mine.forEach(b => {
+            const st = window.HKP.normalizeBookingStatus(b);
+            if (st === 'Confirmed' || st === 'In Progress') active += 1;
+            if (st === 'Completed') {
+              completed += 1;
+              rev += Number(window.HKP.getBookingAmount(b) || 0);
+            }
+            if (st === 'Rejected') rejected += 1;
+          });
+          return `
+            <tr>
+              <td><strong>${esc(a.full_name || 'Agent')}</strong><div style="font-size:0.78rem;color:#607D9B;">${esc(a.email || '')}</div></td>
+              <td>${mine.length}</td>
+              <td>${active}</td>
+              <td><span class="badge" style="background:#e6f6f5;color:#087F74;">${completed}</span></td>
+              <td>${rejected}</td>
+              <td><strong>₹${rev.toLocaleString('en-IN')}</strong></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('btn-export-csv')?.addEventListener('click', () => {
+        if (!bookings.length) {
+          alert('No booking data available to export.');
+          return;
+        }
+        const headers = ['Booking ID', 'Customer', 'Agent', 'Services', 'Date', 'Time', 'Status', 'Total Amount'];
+        const csvCell = (val) => '"' + String(val ?? '').replace(/"/g, '""') + '"';
+        const lines = [headers.join(',')];
+        bookings.forEach(b => {
+          const cust = profilesById.get(b.customer_id)?.full_name || b.customer_name || '';
+          const agent = profilesById.get(b.agent_id)?.full_name || '';
+          lines.push([
+            csvCell(b.booking_number || b.id),
+            csvCell(cust),
+            csvCell(agent),
+            csvCell(window.HKP.getBookingServiceTitle(b)),
+            csvCell(b.booking_date || ''),
+            csvCell(b.booking_time || ''),
+            csvCell(window.HKP.normalizeBookingStatus(b)),
+            csvCell(window.HKP.getBookingAmount(b))
+          ].join(','));
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `cleanora-bookings-report-${new Date().toISOString().split('T')[0]}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      window.addEventListener('hkp:auth-ready', loadReports);
+    });
+  </script>
+</body>
+</html>

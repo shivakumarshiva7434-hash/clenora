@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Admin Service Management</title>
+  <meta name="hkp-required-role" content="admin" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+  <link rel="stylesheet" href="../css/startup-theme.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    .svc-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .svc-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .svc-filters select, .svc-filters input { padding: 10px 14px; border: 1px solid #E1ECEF; border-radius: 10px; background: #fff; font-family: inherit; color: #142D4A; }
+    .svc-modal-backdrop { position: fixed; inset: 0; background: rgba(20, 45, 74, 0.45); display: none; align-items: center; justify-content: center; z-index: 1200; padding: 16px; }
+    .svc-modal-card { background: #fff; border-radius: 16px; width: 100%; max-width: 540px; padding: 24px; border: 1px solid #E1ECEF; box-shadow: 0 20px 45px rgba(20, 45, 74, 0.16); max-height: 90vh; overflow-y: auto; }
+    .svc-form-grid { display: grid; gap: 14px; margin-top: 14px; }
+    .svc-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .svc-form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: #142D4A; margin-bottom: 6px; }
+    .svc-form-group input, .svc-form-group select, .svc-form-group textarea { width: 100%; padding: 10px 12px; border: 1px solid #E1ECEF; border-radius: 10px; font-family: inherit; color: #142D4A; background: #fff; }
+    .svc-notice-banner { display: none; background: #fff8e6; border: 1px solid #f7d98b; color: #7a5800; padding: 14px 16px; border-radius: 12px; margin-bottom: 16px; font-size: 0.9rem; }
+  </style>
+</head>
+<body style="background:#F3FAF9;">
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="../index.html" class="logo"><span class="logo-mark">C</span> Cleanora Admin</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="customers.html">Customers</a>
+        <a href="agents.html">Agents</a>
+        <a href="bookings.html">Bookings</a>
+        <a class="active" href="services.html">Services</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-primary mobile-toggle" aria-label="Menu">☰</button>
+        <button class="btn btn-outline" data-logout>Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container admin-layout">
+      <aside class="admin-sidebar">
+        <h3>Admin Panel</h3>
+        <a href="dashboard.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+        <a href="customers.html"><i class="fa-solid fa-users"></i> Customers</a>
+        <a href="agents.html"><i class="fa-solid fa-user-gear"></i> Agents</a>
+        <a href="bookings.html"><i class="fa-solid fa-calendar-days"></i> Bookings</a>
+        <a class="active" href="services.html"><i class="fa-solid fa-list-check"></i> Services</a>
+        <a href="availability.html"><i class="fa-regular fa-clock"></i> Agent Availability</a>
+        <a href="revenue.html"><i class="fa-solid fa-coins"></i> Payments &amp; Revenue</a>
+        <a href="reports.html"><i class="fa-solid fa-chart-pie"></i> Reports</a>
+        <a href="profile.html"><i class="fa-solid fa-user-shield"></i> Profile</a>
+        <a href="#" data-logout><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </aside>
+
+      <div>
+        <div class="section-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h2>Service Management</h2>
+            <p>Add, edit, price, categorize, and manage availability across all Cleanora home service categories.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-add-service">
+            <i class="fa-solid fa-plus"></i> Add New Service
+          </button>
+        </div>
+
+        <div id="svc-migration-banner" class="svc-notice-banner">
+          <strong>Database setup needed:</strong> <span id="svc-migration-msg">The <code>services</code> table is not initialized yet. Run <code>supabase/slot-booking-migration.sql</code> in Supabase SQL Editor to enable full service CRUD.</span>
+        </div>
+
+        <div class="svc-toolbar">
+          <div class="svc-filters">
+            <select id="svc-filter-category">
+              <option value="all">All Categories</option>
+              <option value="Cleaning Works">Cleaning Works</option>
+              <option value="Laundry Services">Laundry Services</option>
+              <option value="Gardening Services">Gardening Services</option>
+              <option value="Housekeeping Services">Housekeeping Services</option>
+              <option value="Home Shifting Services">Home Shifting Services</option>
+            </select>
+            <select id="svc-filter-status">
+              <option value="all">All Statuses</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+            <input type="text" id="svc-search" placeholder="Search service name..." />
+          </div>
+          <span id="svc-count-pill" class="badge" style="background:#e6f6f5;color:#087F74;">0 Services</span>
+        </div>
+
+        <div class="panel table-wrap" style="background:#fff;border:1px solid #E1ECEF;border-radius:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Service Name</th>
+                <th>Category</th>
+                <th>Duration</th>
+                <th>Price (₹)</th>
+                <th>Availability</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-services-tbody">
+              <tr><td colspan="6" style="text-align:center;padding:24px;">Loading services from Supabase...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add / Edit Service Modal -->
+  <div id="svc-modal" class="svc-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="svc-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 id="svc-modal-title" style="margin:0;color:#142D4A;">Add Service</h3>
+        <button type="button" id="svc-modal-close" class="btn btn-outline" style="padding:6px 12px;">✕</button>
+      </div>
+      <form id="svc-form" class="svc-form-grid">
+        <input type="hidden" id="svc-edit-id" value="" />
+        <div class="svc-form-group">
+          <label for="svc-name">Service Name *</label>
+          <input type="text" id="svc-name" required placeholder="e.g., Room Cleaning" />
+        </div>
+        <div class="svc-form-row">
+          <div class="svc-form-group">
+            <label for="svc-category">Category *</label>
+            <select id="svc-category" required>
+              <option value="Cleaning Works">Cleaning Works</option>
+              <option value="Laundry Services">Laundry Services</option>
+              <option value="Gardening Services">Gardening Services</option>
+              <option value="Housekeeping Services">Housekeeping Services</option>
+              <option value="Home Shifting Services">Home Shifting Services</option>
+            </select>
+          </div>
+          <div class="svc-form-group">
+            <label for="svc-status">Availability Status</label>
+            <select id="svc-status">
+              <option value="active">Active (Visible to Customers)</option>
+              <option value="inactive">Inactive (Hidden)</option>
+            </select>
+          </div>
+        </div>
+        <div class="svc-form-row">
+          <div class="svc-form-group">
+            <label for="svc-price">Price (₹) *</label>
+            <input type="number" id="svc-price" min="0" step="1" required placeholder="999" />
+          </div>
+          <div class="svc-form-group">
+            <label for="svc-duration">Duration</label>
+            <input type="text" id="svc-duration" placeholder="e.g., 120 mins" />
+          </div>
+        </div>
+        <div class="svc-form-group">
+          <label for="svc-image">Image Path / URL (optional)</label>
+          <input type="text" id="svc-image" placeholder="assets/images/cleaning-works/room-cleaning.png" />
+        </div>
+        <div class="svc-form-group">
+          <label for="svc-description">Description</label>
+          <textarea id="svc-description" rows="3" placeholder="Brief description of what is included..."></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px;">
+          <button type="button" id="svc-modal-cancel" class="btn btn-outline">Cancel</button>
+          <button type="submit" id="svc-save-btn" class="btn btn-primary">Save Service</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script src="../js/common.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const tbody = document.getElementById('admin-services-tbody');
+      const filterCat = document.getElementById('svc-filter-category');
+      const filterStatus = document.getElementById('svc-filter-status');
+      const searchInput = document.getElementById('svc-search');
+      const countPill = document.getElementById('svc-count-pill');
+      const banner = document.getElementById('svc-migration-banner');
+      const modal = document.getElementById('svc-modal');
+      const form = document.getElementById('svc-form');
+      const modalTitle = document.getElementById('svc-modal-title');
+      const saveBtn = document.getElementById('svc-save-btn');
+
+      let allServices = [];
+      let schemaMissing = false;
+
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+      function slugify(text) {
+        return String(text || 'service').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('svc-' + Date.now());
+      }
+
+      async function loadServices() {
+        if (!window.db) return;
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;">Loading services from Supabase...</td></tr>';
+        try {
+          const { data, error } = await window.db.from('services').select('*').order('category').order('name');
+          if (error) throw error;
+          schemaMissing = false;
+          banner.style.display = 'none';
+          allServices = data || [];
+          renderTable();
+        } catch (err) {
+          console.error('[Cleanora Admin Services]', err);
+          schemaMissing = true;
+          banner.style.display = 'block';
+          document.getElementById('svc-migration-msg').textContent =
+            'Could not load services table from Supabase (' + err.message + '). Execute supabase/slot-booking-migration.sql in Supabase SQL Editor.';
+          allServices = [];
+          renderTable();
+        }
+      }
+
+      function renderTable() {
+        const catVal = filterCat.value;
+        const stVal = filterStatus.value;
+        const q = (searchInput.value || '').trim().toLowerCase();
+
+        const filtered = allServices.filter(s => {
+          if (catVal !== 'all' && s.category !== catVal) return false;
+          if (stVal !== 'all' && s.status !== stVal) return false;
+          if (q && !(`${s.name} ${s.category} ${s.description}`.toLowerCase().includes(q))) return false;
+          return true;
+        });
+
+        countPill.textContent = `${filtered.length} Service${filtered.length === 1 ? '' : 's'}`;
+
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:#607D9B;">${schemaMissing ? 'Run SQL migration to manage services.' : 'No services match your filters.'}</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(s => {
+          const isActive = (s.status || 'active') === 'active';
+          const badge = isActive
+            ? '<span class="badge" style="background:#e6f6f5;color:#087F74;">Active</span>'
+            : '<span class="badge" style="background:#ffeaea;color:#c0392b;">Inactive</span>';
+          return `
+            <tr>
+              <td>
+                <div style="font-weight:700;color:#142D4A;">${esc(s.name)}</div>
+                <div style="font-size:0.8rem;color:#607D9B;max-width:260px;">${esc(s.description || '')}</div>
+              </td>
+              <td><span class="badge" style="background:#F3FAF9;color:#142D4A;border:1px solid #E1ECEF;">${esc(s.category)}</span></td>
+              <td>${esc(s.duration || '60 mins')}</td>
+              <td><strong>₹${Number(s.price || 0).toLocaleString('en-IN')}</strong></td>
+              <td>${badge}</td>
+              <td style="white-space:nowrap;">
+                <button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:0.8rem;" onclick="openEditService('${esc(s.id)}')">Edit</button>
+                <button type="button" class="btn ${isActive ? 'btn-outline' : 'btn-primary'}" style="padding:6px 10px;font-size:0.8rem;" onclick="toggleServiceStatus('${esc(s.id)}', '${isActive ? 'inactive' : 'active'}')">${isActive ? 'Disable' : 'Enable'}</button>
+                <button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:0.8rem;color:#c0392b;border-color:#f5c2c2;" onclick="deleteService('${esc(s.id)}')">Delete</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function openModal(service = null) {
+        document.getElementById('svc-edit-id').value = service ? service.id : '';
+        document.getElementById('svc-name').value = service ? (service.name || '') : '';
+        document.getElementById('svc-category').value = service ? (service.category || 'Cleaning Works') : 'Cleaning Works';
+        document.getElementById('svc-status').value = service ? (service.status || 'active') : 'active';
+        document.getElementById('svc-price').value = service ? Number(service.price || 0) : '';
+        document.getElementById('svc-duration').value = service ? (service.duration || '') : '60 mins';
+        document.getElementById('svc-image').value = service ? (service.image || '') : '';
+        document.getElementById('svc-description').value = service ? (service.description || '') : '';
+        modalTitle.textContent = service ? `Edit Service — ${service.name}` : 'Add New Service';
+        modal.style.display = 'flex';
+      }
+
+      function closeModal() {
+        modal.style.display = 'none';
+      }
+
+      document.getElementById('btn-add-service')?.addEventListener('click', () => openModal(null));
+      document.getElementById('svc-modal-close')?.addEventListener('click', closeModal);
+      document.getElementById('svc-modal-cancel')?.addEventListener('click', closeModal);
+      modal?.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+      window.openEditService = (id) => {
+        const svc = allServices.find(s => s.id === id);
+        if (svc) openModal(svc);
+      };
+
+      window.toggleServiceStatus = async (id, nextStatus) => {
+        try {
+          const { error } = await window.db.from('services')
+            .update({ status: nextStatus, updated_at: new Date().toISOString() })
+            .eq('id', id);
+          if (error) throw error;
+          window.HKP?.showToast?.(`Service marked ${nextStatus}.`, 'success');
+          await loadServices();
+        } catch (err) {
+          alert('Failed to update service availability: ' + err.message);
+        }
+      };
+
+      window.deleteService = async (id) => {
+        const svc = allServices.find(s => s.id === id);
+        if (!confirm(`Delete service "${svc?.name || id}" permanently?`)) return;
+        try {
+          const { error } = await window.db.from('services').delete().eq('id', id);
+          if (error) throw error;
+          window.HKP?.showToast?.('Service deleted.', 'success');
+          await loadServices();
+        } catch (err) {
+          alert('Failed to delete service: ' + err.message);
+        }
+      };
+
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (schemaMissing) {
+          alert('Please execute supabase/slot-booking-migration.sql in Supabase SQL Editor first.');
+          return;
+        }
+        const editId = document.getElementById('svc-edit-id').value.trim();
+        const name = document.getElementById('svc-name').value.trim();
+        const category = document.getElementById('svc-category').value;
+        const status = document.getElementById('svc-status').value;
+        const price = Number(document.getElementById('svc-price').value);
+        const duration = document.getElementById('svc-duration').value.trim() || '60 mins';
+        const image = document.getElementById('svc-image').value.trim();
+        const description = document.getElementById('svc-description').value.trim();
+
+        if (!name || isNaN(price) || price < 0) {
+          alert('Please provide a valid service name and price.');
+          return;
+        }
+
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saving...';
+
+        try {
+          const nowIso = new Date().toISOString();
+          if (editId) {
+            const { error } = await window.db.from('services')
+              .update({ name, category, status, price, duration, image, description, updated_at: nowIso })
+              .eq('id', editId);
+            if (error) throw error;
+            window.HKP?.showToast?.('Service updated successfully!', 'success');
+          } else {
+            let candidateId = slugify(name);
+            if (allServices.some(s => s.id === candidateId)) {
+              candidateId = `${candidateId}-${Date.now().toString().slice(-4)}`;
+            }
+            const { error } = await window.db.from('services')
+              .insert({ id: candidateId, name, category, status, price, duration, image, description, created_at: nowIso, updated_at: nowIso });
+            if (error) throw error;
+            window.HKP?.showToast?.('New service added!', 'success');
+          }
+          closeModal();
+          await loadServices();
+        } catch (err) {
+          alert('Could not save service: ' + err.message);
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Save Service';
+        }
+      });
+
+      filterCat?.addEventListener('change', renderTable);
+      filterStatus?.addEventListener('change', renderTable);
+      searchInput?.addEventListener('input', renderTable);
+      window.addEventListener('hkp:auth-ready', loadServices);
+    });
+  </script>
+</body>
+</html>

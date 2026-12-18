@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cleanora Help & Support Center. Find quick answers to FAQs, manage your bookings, get payment assistance, or contact our support team.">
+  <title>Cleanora | Help & Support</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/help.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+
+<body data-page="help" class="help-page">
+  <!-- Main Header Navigation -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="logo" aria-label="Cleanora home">
+        <span class="logo-mark">C</span><span>Cleanora</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="auth.html" class="btn btn-primary rd-book-btn">Login/Register</a>
+        <button class="mobile-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Help & Support Hero Section -->
+    <section class="help-hero help-hero--centered">
+      <div class="container">
+        <!-- 1. Search Bar (top) -->
+        <div class="help-search-box">
+          <div class="help-search-input-wrap">
+            <span class="help-search-icon">🔍</span>
+            <input type="text" id="help-search-input" placeholder="Search for help (e.g. booking, payment, cancellation, refund)..." aria-label="Search help topics" />
+            <button id="help-search-clear" class="help-search-clear" title="Clear search">&times;</button>
+            <button id="help-search-btn" class="help-search-btn">Search</button>
+          </div>
+          <div id="help-search-stats" class="help-search-stats">Showing all 10 frequently asked questions</div>
+        </div>
+
+        <!-- 2. Badge -->
+        <div class="eyebrow">✦ 24/7 CLEANORA HELP CENTER</div>
+
+        <!-- 3. Heading -->
+        <h1>How Can We Help You?</h1>
+
+        <!-- 4. Subtitle -->
+        <p class="subheading">Find answers, manage your bookings, and get support from the Cleanora team.</p>
+      </div>
+    </section>
+
+    <!-- Quick Help Categories Section -->
+    <section class="section quick-help-section">
+      <div class="container">
+        <div class="section-header centered">
+          <span class="eyebrow">Quick Assistance</span>
+          <h2>Explore Help Categories</h2>
+          <p>Select a topic to quickly find relevant answers or manage your account.</p>
+        </div>
+
+        <div class="quick-help-grid">
+          <!-- Card 1: Booking Help -->
+          <article class="quick-help-card" data-category="Booking">
+            <div class="quick-help-icon">📅</div>
+            <h3>Booking Help</h3>
+            <p>Book, modify, reschedule, or cancel your service.</p>
+            <span class="quick-help-link">View Booking FAQs <span>→</span></span>
+          </article>
+
+          <!-- Card 2: Our Services -->
+          <article class="quick-help-card" data-category="Services">
+            <div class="quick-help-icon">✨</div>
+            <h3>Our Services</h3>
+            <p>Learn more about cleaning, garden, laundry, and other Cleanora services.</p>
+            <span class="quick-help-link">Explore Service Details <span>→</span></span>
+          </article>
+
+          <!-- Card 3: Payments -->
+          <article class="quick-help-card" data-category="Payments">
+            <div class="quick-help-icon">💳</div>
+            <h3>Payments</h3>
+            <p>Get help with payments, invoices, refunds, and payment-related questions.</p>
+            <span class="quick-help-link">View Payment FAQs <span>→</span></span>
+          </article>
+
+          <!-- Card 4: My Bookings -->
+          <article class="quick-help-card" data-url="customer/bookings.html">
+            <div class="quick-help-icon">📋</div>
+            <h3>My Bookings</h3>
+            <p>View and manage your upcoming and previous bookings.</p>
+            <span class="quick-help-link">Go to My Bookings <span>→</span></span>
+          </article>
+
+          <!-- Card 5: My Account -->
+          <article class="quick-help-card" data-url="customer/profile.html">
+            <div class="quick-help-icon">👤</div>
+            <h3>My Account</h3>
+            <p>Manage your profile, account information, and preferences.</p>
+            <span class="quick-help-link">Manage Profile <span>→</span></span>
+          </article>
+
+          <!-- Card 6: Contact Support -->
+          <article class="quick-help-card" data-category="Support">
+            <div class="quick-help-icon">🎧</div>
+            <h3>Contact Support</h3>
+            <p>Need personal assistance? Contact the Cleanora support team.</p>
+            <span class="quick-help-link">Contact Support Team <span>→</span></span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Frequently Asked Questions Accordion Section -->
+    <section class="section faq-section" id="faq">
+      <div class="container">
+        <div class="section-header centered">
+          <span class="eyebrow">FAQs</span>
+          <h2>Frequently Asked Questions</h2>
+          <p>Browse responses to the most common queries asked by Cleanora customers.</p>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="faq-filter-container">
+          <button class="faq-filter-btn active" data-category="All">All Topics</button>
+          <button class="faq-filter-btn" data-category="Booking">Booking</button>
+          <button class="faq-filter-btn" data-category="Services">Services</button>
+          <button class="faq-filter-btn" data-category="Payments">Payments</button>
+          <button class="faq-filter-btn" data-category="Account">Account</button>
+          <button class="faq-filter-btn" data-category="Support">Support</button>
+        </div>
+
+        <!-- FAQ Accordions rendered dynamically via help.js -->
+        <div id="faq-accordion-list" class="faq-accordion-wrap">
+          <!-- Populated by help.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Support Section -->
+    <section class="section support-banner-section">
+      <div class="container">
+        <div class="support-card">
+          <div class="support-card-content">
+            <h2>Still Need Help?</h2>
+            <p>Our Cleanora support team is ready to assist you with bookings, services, payments, and other questions.</p>
+          </div>
+          <div class="support-card-actions">
+            <button id="btn-call-support" class="btn-support-call">📞 Call Support</button>
+            <button id="btn-contact-us" class="btn-support-chat">💬 Contact Us</button>
+            <button id="btn-send-message" class="btn-support-msg">✉️ Send Message</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="logo">
+          <span class="logo-mark">C</span><span>Cleanora</span>
+        </a>
+        <p>Professional home services, made simple. Book trusted professionals and enjoy a cleaner, happier home.</p>
+        <div class="social-links">
+          <a href="#" aria-label="Facebook">f</a>
+          <a href="#" aria-label="Instagram">◎</a>
+          <a href="#" aria-label="LinkedIn">in</a>
+        </div>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="about.html">About Us</a>
+        <a href="help.html">Help & Support</a>
+        
+      </div>
+      <div>
+        <h4>Customer</h4>
+        <a href="services.html">Book a Service</a>
+        
+        <a href="help.html">Help & FAQs</a>
+        
+      </div>
+      <div>
+        <h4>Agent</h4>
+        <a href="auth.html?mode=register">Become an Agent</a>
+        <a href="auth.html">Agent Login</a>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p>hello@cleanora.com</p>
+        <p>+91 98765 43210</p>
+        <p>Bengaluru, India</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      © 2026 Cleanora. All Rights Reserved.<span>Made with care for happier homes.</span>
+    </div>
+  </footer>
+
+  <!-- Firebase & Scripts -->
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/help.js"></script>
+</body>
+
+</html>

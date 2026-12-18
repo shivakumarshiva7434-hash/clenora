@@ -1,0 +1,17 @@
+{
+  "name": "cleanora-house-keeping",
+  "version": "1.0.0",
+  "description": "Cleanora Housekeeping Services Web Application",
+  "scripts": {
+    "dev": "vite frontend --port 3000 --open",
+    "start": "vite frontend --port 3000",
+    "build": "vite build frontend"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.118.0"
+  }
+}

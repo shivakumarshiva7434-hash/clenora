@@ -1,0 +1,244 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Agent Availability</title>
+  <meta name="hkp-required-role" content="agent" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/startup-theme.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    .avail-card {
+      background: #fff;
+      border: 1px solid #E1ECEF;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 4px 18px rgba(20, 45, 74, 0.05);
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .avail-section-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #142D4A;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .avail-days-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .avail-day-chip {
+      padding: 9px 16px;
+      border-radius: 24px;
+      border: 1.5px solid #E1ECEF;
+      background: #fff;
+      color: #607D9B;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .avail-day-chip:hover {
+      border-color: #0D9F91;
+      color: #0D9F91;
+    }
+    .avail-day-chip.active {
+      background: #0D9F91;
+      border-color: #0D9F91;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(13, 159, 145, 0.25);
+    }
+    .avail-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .avail-preset-btn {
+      background: #F3FAF9;
+      border: 1px solid #E1ECEF;
+      color: #142D4A;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .avail-preset-btn:hover {
+      border-color: #0D9F91;
+      color: #0D9F91;
+    }
+    .avail-hours-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+    .avail-slots-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 44px;
+      padding: 12px;
+      background: #F3FAF9;
+      border: 1px solid #E1ECEF;
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+    .avail-slot-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1.5px solid #0D9F91;
+      color: #142D4A;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.88rem;
+    }
+    .avail-slot-edit {
+      border: none;
+      background: #F3FAF9;
+      color: #0D9F91;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.72rem;
+    }
+    .avail-slot-edit:hover {
+      background: #0D9F91;
+      color: #fff;
+    }
+    .avail-slot-remove {
+      border: none;
+      background: #FEF2F2;
+      color: #DC2626;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-grid;
+      place-items: center;
+      line-height: 1;
+    }
+    .avail-slot-remove:hover {
+      background: #DC2626;
+      color: #fff;
+    }
+    @media (max-width: 600px) {
+      .avail-hours-row { grid-template-columns: 1fr; }
+      .avail-card { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body style="background:#F3FAF9;">
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="../index.html" class="logo"><span class="logo-mark">C</span> Cleanora</a>
+      <nav class="nav-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="profile.html">Profile</a>
+        <a href="services.html">Services</a>
+        <a href="availability.html" class="active">Availability</a>
+        <a href="booking-requests.html">Requests</a>
+        <a href="../help.html">Help &amp; Support</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-primary mobile-toggle">☰</button>
+        <button class="btn btn-outline" data-logout>Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="section-header" style="max-width:780px;margin:0 auto 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2 style="margin:0;color:#142D4A;">Availability &amp; Working Schedule</h2>
+          <p style="margin:4px 0 0;color:#607D9B;">Set your working days, hours, and bookable time slots. Customers only see slots matching your saved schedule.</p>
+        </div>
+        <a href="dashboard.html" class="btn btn-outline btn-sm">← Back to Dashboard</a>
+      </div>
+
+      <div class="avail-card" id="avail-form-panel" style="opacity:0.85;transition:opacity 0.2s;">
+        <div id="avail-status-banner" role="status" aria-live="polite" style="display:none;padding:12px 16px;border-radius:10px;margin-bottom:18px;font-weight:600;font-size:0.92rem;"></div>
+
+        <!-- 1. Working Days (Monday to Sunday) -->
+        <div class="form-group" style="margin-bottom:22px;">
+          <h3 class="avail-section-title"><i class="fa-regular fa-calendar-check" style="color:#0D9F91;"></i> Working Days (Monday to Sunday)</h3>
+          <div class="avail-days-grid" id="avail-days-container">
+            <!-- Rendered by JS -->
+          </div>
+          <div class="avail-presets">
+            <button type="button" class="avail-preset-btn" data-day-preset="weekdays">Mon – Fri</button>
+            <button type="button" class="avail-preset-btn" data-day-preset="monsat">Mon – Sat</button>
+            <button type="button" class="avail-preset-btn" data-day-preset="all">All 7 Days</button>
+          </div>
+        </div>
+
+        <!-- 2. Working Hours -->
+        <div class="form-group" style="margin-bottom:22px;padding-top:18px;border-top:1px solid #E1ECEF;">
+          <h3 class="avail-section-title"><i class="fa-regular fa-clock" style="color:#0D9F91;"></i> Working Hours</h3>
+          <div class="avail-hours-row">
+            <div>
+              <label for="avail-start-time" style="display:block;font-size:0.85rem;font-weight:700;color:#142D4A;margin-bottom:6px;">Start Time</label>
+              <input type="time" id="avail-start-time" value="09:00" style="width:100%;padding:10px 12px;border:1px solid #E1ECEF;border-radius:8px;font-family:inherit;font-size:0.95rem;" />
+            </div>
+            <div>
+              <label for="avail-end-time" style="display:block;font-size:0.85rem;font-weight:700;color:#142D4A;margin-bottom:6px;">End Time</label>
+              <input type="time" id="avail-end-time" value="18:00" style="width:100%;padding:10px 12px;border:1px solid #E1ECEF;border-radius:8px;font-family:inherit;font-size:0.95rem;" />
+            </div>
+          </div>
+          <small style="color:#607D9B;">Active Window: <strong id="avail-hours-preview" style="color:#0D9F91;">09:00 AM - 06:00 PM</strong></small>
+        </div>
+
+        <!-- 3. Time Slots -->
+        <div class="form-group" style="margin-bottom:26px;padding-top:18px;border-top:1px solid #E1ECEF;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h3 class="avail-section-title" style="margin:0;"><i class="fa-solid fa-layer-group" style="color:#0D9F91;"></i> Bookable Time Slots</h3>
+            <button type="button" id="btn-generate-standard-slots" class="avail-preset-btn">+ Load Standard Cleanora Slots</button>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;">
+            <input type="time" id="avail-new-slot" value="09:00" style="padding:10px 12px;border:1px solid #E1ECEF;border-radius:8px;font-family:inherit;font-size:0.95rem;" />
+            <button type="button" id="btn-add-slot" class="btn btn-outline btn-sm" style="border-color:#0D9F91;color:#0D9F91;font-weight:700;padding:10px 16px;">
+              <i class="fa-solid fa-plus"></i> Add Time Slot
+            </button>
+          </div>
+          <div class="avail-slots-wrap" id="avail-slots-list">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- 4. Save Button -->
+        <div style="display:flex;justify-content:flex-end;gap:12px;border-top:1px solid #E1ECEF;padding-top:18px;">
+          <button type="button" id="btn-save-availability" class="btn btn-primary" style="background:#0D9F91;border-color:#0D9F91;padding:12px 28px;font-size:1rem;font-weight:700;">
+            <i class="fa-solid fa-floppy-disk"></i> Save Availability
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script src="../js/agent-availability.js"></script>
+</body>
+</html>

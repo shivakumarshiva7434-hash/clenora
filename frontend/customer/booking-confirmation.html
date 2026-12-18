@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Booking Confirmed</title>
+  <meta name="description" content="Your Cleanora booking has been confirmed. View your booking details and status." />
+  <meta name="hkp-required-role" content="customer" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #F3FAF9;
+      color: #142D4A;
+      min-height: 100vh;
+    }
+    .topbar {
+      background: #fff;
+      height: 64px;
+      border-bottom: 1px solid #E1ECEF;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 28px;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .topbar-logo {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; font-family: 'Poppins',sans-serif;
+      font-size: 1.25rem; font-weight: 800; color: #142D4A;
+    }
+    .topbar-logo .lm {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg,#0D9F91,#087F74);
+      color: #fff; border-radius: 10px;
+      display: grid; place-items: center;
+      font-size: 1.1rem; font-weight: 900;
+    }
+    main {
+      max-width: 640px;
+      margin: 40px auto;
+      padding: 0 20px 60px;
+    }
+    .confirm-card {
+      background: #fff;
+      border: 1px solid #E1ECEF;
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(20,45,74,0.08);
+      overflow: hidden;
+    }
+    .confirm-header {
+      background: linear-gradient(135deg, #0D9F91, #087F74);
+      padding: 36px 28px;
+      text-align: center;
+      color: #fff;
+    }
+    .confirm-check {
+      width: 72px; height: 72px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 2rem;
+      border: 3px solid rgba(255,255,255,0.5);
+    }
+    .confirm-header h1 {
+      font-family: 'Poppins',sans-serif;
+      font-size: 1.6rem; font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .confirm-header p {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+    .confirm-body {
+      padding: 28px;
+    }
+    .confirm-booking-id {
+      text-align: center;
+      background: #e6f6f5;
+      border: 1.5px dashed #0D9F91;
+      border-radius: 10px;
+      padding: 14px 20px;
+      margin-bottom: 24px;
+    }
+    .confirm-booking-id .label { font-size: 0.78rem; color: #607D9B; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .confirm-booking-id .value { font-size: 1.2rem; font-weight: 800; color: #0D9F91; font-family: 'Poppins',sans-serif; margin-top: 4px; }
+    .detail-row {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: 13px 0;
+      border-bottom: 1px solid #F3FAF9;
+      gap: 16px;
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-label {
+      font-size: 0.84rem; color: #607D9B; font-weight: 500;
+      white-space: nowrap;
+    }
+    .detail-value {
+      font-size: 0.9rem; font-weight: 600; color: #142D4A;
+      text-align: right;
+    }
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 12px; border-radius: 20px;
+      font-size: 0.78rem; font-weight: 700;
+      background: #FFF7ED; color: #c2410c;
+    }
+    .confirm-actions {
+      display: flex; gap: 12px; flex-wrap: wrap;
+      margin-top: 24px; justify-content: center;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 28px;
+      background: linear-gradient(135deg,#0D9F91,#087F74);
+      color: #fff; font-size: 0.95rem; font-weight: 700;
+      border-radius: 10px; text-decoration: none;
+      box-shadow: 0 4px 14px rgba(13,159,145,0.3);
+      transition: all 0.2s;
+      border: none; cursor: pointer;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(13,159,145,0.4); }
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 28px;
+      background: #fff; border: 1.5px solid #E1ECEF;
+      color: #607D9B; font-size: 0.95rem; font-weight: 600;
+      border-radius: 10px; text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-outline:hover { border-color: #0D9F91; color: #0D9F91; background: #e6f6f5; }
+    .loading-wrap {
+      min-height: 60vh;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 14px;
+    }
+    .spinner {
+      width: 44px; height: 44px;
+      border: 4px solid #E1ECEF;
+      border-top-color: #0D9F91;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 480px) {
+      .topbar { padding: 0 16px; }
+      .confirm-body { padding: 20px 16px; }
+      .confirm-actions { flex-direction: column; }
+      .btn-primary, .btn-outline { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar" role="banner">
+    <a href="dashboard.html" class="topbar-logo" aria-label="Return to Dashboard">
+      <div class="lm">C</div>
+      <span>Cleanora</span>
+    </a>
+  </header>
+
+  <main>
+    <div id="page-loading" class="loading-wrap">
+      <div class="spinner"></div>
+      <p style="color:#607D9B;font-size:0.9rem;">Loading booking details…</p>
+    </div>
+    <div id="confirm-content" style="display:none;">
+      <div class="confirm-card">
+        <div class="confirm-header" id="conf-header-banner">
+          <div class="confirm-check" id="conf-header-icon">⏳</div>
+          <h1 id="conf-header-title">Booking Request Sent!</h1>
+          <p id="conf-header-sub">Your booking request has been sent to the agent. Waiting for agent confirmation.</p>
+        </div>
+        <div class="confirm-body">
+          <div class="confirm-booking-id">
+            <div class="label">Booking Reference ID</div>
+            <div class="value" id="conf-booking-id">—</div>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label"><i class="fa-solid fa-user" style="color:#0D9F91;margin-right:6px;"></i>Customer Name</span>
+            <span class="detail-value" id="conf-customer">—</span>
+          </div>
+
+          <div id="conf-services-breakdown" style="margin-bottom:12px;">
+            <!-- Populated dynamically with services list or single service -->
+            <div class="detail-row">
+              <span class="detail-label"><i class="fa-solid fa-broom" style="color:#0D9F91;margin-right:6px;"></i>Service</span>
+              <span class="detail-value" id="conf-service">—</span>
+            </div>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label"><i class="fa-regular fa-clock" style="color:#0D9F91;margin-right:6px;"></i>Estimated Duration</span>
+            <span class="detail-value" id="conf-duration">—</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label"><i class="fa-regular fa-calendar" style="color:#0D9F91;margin-right:6px;"></i>Booking Date</span>
+            <span class="detail-value" id="conf-date">—</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label"><i class="fa-regular fa-clock" style="color:#0D9F91;margin-right:6px;"></i>Time Slot</span>
+            <span class="detail-value" id="conf-time">—</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label"><i class="fa-solid fa-location-dot" style="color:#0D9F91;margin-right:6px;"></i>Service Address</span>
+            <span class="detail-value" id="conf-address">—</span>
+          </div>
+          <div class="detail-row" style="background:#f0faf8; padding:12px 14px; border-radius:10px; margin: 8px 0;">
+            <span class="detail-label" style="font-weight:700; color:#087F74;"><i class="fa-solid fa-indian-rupee-sign" style="color:#0D9F91;margin-right:6px;"></i>Total Amount</span>
+            <span class="detail-value" id="conf-amount" style="font-size:1.15rem; font-weight:800; color:#087F74;">—</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label"><i class="fa-solid fa-circle-info" style="color:#0D9F91;margin-right:6px;"></i>Booking Status</span>
+            <span class="detail-value" id="conf-status-wrap">
+              <span class="status-badge" id="conf-status">
+                <i class="fa-solid fa-hourglass-half"></i> Pending Confirmation
+              </span>
+            </span>
+          </div>
+
+          <!-- Rejection Alert Box (if rejected) -->
+          <div id="conf-rejected-alert" style="display:none; background:#FEF2F2; border:1px solid #FECACA; border-radius:12px; padding:16px; margin:16px 0; color:#991B1B;">
+            <div style="display:flex; align-items:center; gap:8px; font-weight:700; font-size:1rem; margin-bottom:6px;">
+              <i class="fa-solid fa-circle-exclamation"></i> Booking Request Not Accepted
+            </div>
+            <p style="margin:0 0 10px; font-size:0.9rem;" id="conf-rejected-reason">The professional was unable to accept this booking slot.</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <a href="book-service.html" class="btn btn-sm btn-primary" style="background:#DC2626; border-color:#DC2626; font-size:0.85rem;">
+                <i class="fa-solid fa-calendar-plus"></i> Select Another Slot / Re-Book
+              </a>
+            </div>
+          </div>
+
+          <div id="conf-agent-row" class="detail-row" style="display:none; align-items:center; background:#f7faf9; padding:14px; border-radius:10px; margin-top:8px;">
+            <div style="display:flex; align-items:center; gap:12px; flex:1;">
+              <span style="font-size:1.6rem; color:#0D9F91;"><i class="fa-solid fa-user-check"></i></span>
+              <div>
+                <span class="detail-label" style="display:block; text-transform:uppercase; font-size:0.75rem; letter-spacing:0.5px; color:#15803d; font-weight:700;">Assigned Professional</span>
+                <span id="conf-agent" style="font-size:1rem; font-weight:700; color:#142D4A;">—</span>
+                <small id="conf-agent-sub" style="display:block; color:#607D9B;">Single agent assigned for all services</small>
+                <div id="conf-agent-phone-display" style="font-size:0.85rem; color:#142D4A; margin-top:2px;"></div>
+              </div>
+            </div>
+            <div id="conf-agent-contact"></div>
+          </div>
+
+          <div class="confirm-actions" id="conf-actions-container">
+            <a href="#" class="btn-primary" id="btn-view-details">
+              <i class="fa-solid fa-file-lines"></i> View Booking Details
+            </a>
+            <a href="#" class="btn-outline" id="btn-track-service">
+              <i class="fa-solid fa-route"></i> Track Service
+            </a>
+            <button type="button" class="btn-outline" id="btn-cancel-booking" style="border-color:#FCA5A5; color:#DC2626; display:none;">
+              <i class="fa-solid fa-ban"></i> Cancel Booking
+            </button>
+            <a href="../services.html" class="btn-outline" id="btn-book-another">
+              <i class="fa-solid fa-plus"></i> Book Another Service
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="conf-error" style="display:none; text-align:center; padding:60px 20px;">
+      <i class="fa-solid fa-triangle-exclamation" style="font-size:2.5rem;color:#ef4444;display:block;margin-bottom:14px;"></i>
+      <h2 style="font-family:'Poppins',sans-serif;color:#142D4A;margin-bottom:8px;">Booking not found</h2>
+      <p style="color:#607D9B;margin-bottom:24px;" id="conf-error-msg">We couldn't load your booking details.</p>
+      <a href="dashboard.html" class="btn-outline"><i class="fa-solid fa-house"></i> Return to Dashboard</a>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const el = id => document.getElementById(id);
+
+      function showError(msg) {
+        el('page-loading').style.display = 'none';
+        el('confirm-content').style.display = 'none';
+        el('conf-error').style.display = 'block';
+        if (msg) el('conf-error-msg').textContent = msg;
+      }
+
+      function renderConfirmation(booking) {
+        el('page-loading').style.display = 'none';
+        el('confirm-content').style.display = 'block';
+
+        // Booking ID
+        el('conf-booking-id').textContent = booking.booking_number || booking.id?.substring(0, 8).toUpperCase() || '—';
+
+        // Services breakdown (multiple or single)
+        let servicesList = booking.services;
+        if (typeof servicesList === 'string' && servicesList.startsWith('[')) {
+          try { servicesList = JSON.parse(servicesList); } catch(e) {}
+        }
+
+        const breakdownContainer = el('conf-services-breakdown');
+        if (Array.isArray(servicesList) && servicesList.length > 0) {
+          breakdownContainer.innerHTML = `
+            <div style="font-size:0.8rem; font-weight:700; color:#607D9B; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+              <i class="fa-solid fa-layer-group" style="color:#0D9F91;"></i> Booked Services (${servicesList.length})
+            </div>
+            ${servicesList.map(s => `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #f1f5f9;">
+                <div>
+                  <strong style="color:#142D4A; font-size:0.92rem;">${s.name || s.title}</strong>
+                  <div style="font-size:0.8rem; color:#607D9B;">${s.category || 'Service'}${s.duration ? ` • ⏱ ${s.duration}` : ''}</div>
+                </div>
+                <div style="font-weight:700; color:#0D9F91; font-size:0.95rem;">
+                  ₹${Number(s.price || 0).toLocaleString('en-IN')}
+                </div>
+              </div>
+            `).join('')}
+            ${window.HKP.getBookingDuration(booking) ? `
+              <div style="display:flex; justify-content:space-between; font-size:0.85rem; padding-top:8px; color:#607D9B;">
+                <span>Total Estimated Duration</span>
+                <strong>${window.HKP.getBookingDuration(booking)}</strong>
+              </div>
+            ` : ''}
+          `;
+        } else {
+          // Single service fallback
+          const title = window.HKP.getBookingServiceTitle(booking) || booking.service_name || 'Service';
+          breakdownContainer.innerHTML = `
+            <div class="detail-row">
+              <span class="detail-label"><i class="fa-solid fa-broom" style="color:#0D9F91;margin-right:6px;"></i>Service</span>
+              <span class="detail-value">${title}</span>
+            </div>
+          `;
+        }
+
+        // Customer Name
+        el('conf-customer').textContent = booking.customer_name || '—';
+
+        // Duration
+        el('conf-duration').textContent = window.HKP.getBookingDuration(booking);
+
+        // Date
+        const dateStr = booking.booking_date
+          ? new Date(booking.booking_date).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })
+          : '—';
+        el('conf-date').textContent = dateStr;
+
+        // Time Slot
+        el('conf-time').textContent = booking.booking_time || '—';
+
+        // Address
+        el('conf-address').textContent = booking.address || '—';
+
+        // Amount (Total Price)
+        const amount = Number(booking.total_price || booking.service_price || booking.price || 0);
+        el('conf-amount').textContent = amount > 0 ? `₹${amount.toLocaleString('en-IN')}` : '—';
+
+        // Status using normalized status & Cleanora badge styling
+        const status = window.HKP.normalizeBookingStatus(booking);
+        el('conf-status-wrap').innerHTML = window.HKP.renderBookingStatusBadge ? window.HKP.renderBookingStatusBadge(status) : `<span class="status-badge">${status}</span>`;
+
+        // Update top banner according to real booking status
+        const headerBanner = el('conf-header-banner');
+        const headerIcon = el('conf-header-icon');
+        const headerTitle = el('conf-header-title');
+        const headerSub = el('conf-header-sub');
+        if (status === 'Confirmed') {
+          if (headerBanner) headerBanner.style.background = 'linear-gradient(135deg, #16A34A, #0D9F91)';
+          if (headerIcon) headerIcon.textContent = '✓';
+          if (headerTitle) headerTitle.textContent = 'Booking Confirmed!';
+          if (headerSub) headerSub.textContent = 'Great news! Your booking has been confirmed by the agent.';
+        } else if (status === 'Rejected') {
+          if (headerBanner) headerBanner.style.background = 'linear-gradient(135deg, #DC2626, #991B1B)';
+          if (headerIcon) headerIcon.textContent = '✕';
+          if (headerTitle) headerTitle.textContent = 'Booking Request Rejected';
+          if (headerSub) headerSub.textContent = 'Sorry! Your booking request was rejected by the agent. Please select another available agent or time slot.';
+        } else if (status === 'Cancelled') {
+          if (headerBanner) headerBanner.style.background = 'linear-gradient(135deg, #64748B, #475569)';
+          if (headerIcon) headerIcon.textContent = '—';
+          if (headerTitle) headerTitle.textContent = 'Booking Cancelled';
+          if (headerSub) headerSub.textContent = 'This booking has been cancelled and the time slot has been released.';
+        } else {
+          if (headerBanner) headerBanner.style.background = 'linear-gradient(135deg, #0D9F91, #087F74)';
+          if (headerIcon) headerIcon.textContent = '⏳';
+          if (headerTitle) headerTitle.textContent = 'Booking Request Sent!';
+          if (headerSub) headerSub.textContent = 'Your booking request has been sent to the agent. Waiting for agent confirmation.';
+        }
+
+        // Rejection display
+        const rejectedBox = el('conf-rejected-alert');
+        if (status === 'Rejected') {
+          rejectedBox.style.display = 'block';
+          const reason = window.HKP.extractRejectionReason ? window.HKP.extractRejectionReason(booking) : (booking.rejection_reason || '');
+          el('conf-rejected-reason').textContent = 'Sorry! Your booking request was rejected by the agent. Please select another available agent or time slot.' + (reason ? ` (Reason: ${reason})` : '');
+        } else {
+          rejectedBox.style.display = 'none';
+        }
+
+        // Agent & Contact — show agent if assigned
+        const isConfirmed = status === 'Confirmed' || status === 'In Progress' || status === 'Completed';
+        if (booking.agent_id && (booking.agent_name || booking.agent_phone)) {
+          el('conf-agent-row').style.display = 'flex';
+          el('conf-agent').textContent = booking.agent_name || 'Assigned Professional';
+          const subText = booking.agent_specialization ? `${booking.agent_specialization} • Assigned for all services` : 'Single agent assigned for all services';
+          el('conf-agent-sub').textContent = subText;
+          
+          if (booking.agent_phone && isConfirmed) {
+            el('conf-agent-phone-display').innerHTML = `<strong>Phone:</strong> <a href="tel:${booking.agent_phone}" style="color:#0D9F91; font-weight:600;">${booking.agent_phone}</a>`;
+            el('conf-agent-contact').innerHTML = `<a href="tel:${booking.agent_phone}" class="btn btn-outline btn-sm" style="padding:8px 16px; font-size:0.88rem; background:#0D9F91; color:#fff; border-color:#0D9F91;"><i class="fa-solid fa-phone"></i> Contact Agent</a>`;
+          } else if (booking.agent_phone) {
+            el('conf-agent-phone-display').innerHTML = `<em>Contact number available after agent confirms booking.</em>`;
+            el('conf-agent-contact').innerHTML = '';
+          }
+        } else {
+          el('conf-agent-row').style.display = 'none';
+        }
+
+        // Set action URLs
+        el('btn-view-details').href = `booking-details.html?id=${encodeURIComponent(booking.id)}`;
+        el('btn-track-service').href = `booking-details.html?id=${encodeURIComponent(booking.id)}#track`;
+
+        // Cancel action
+        const cancelBtn = el('btn-cancel-booking');
+        const canCancel = status === 'Pending Confirmation' || status === 'Confirmed';
+        if (canCancel) {
+          cancelBtn.style.display = 'inline-flex';
+          cancelBtn.onclick = async () => {
+            if (!confirm('Are you sure you want to cancel this booking? This will release your time slot.')) return;
+            cancelBtn.disabled = true;
+            cancelBtn.textContent = 'Cancelling...';
+            try {
+              const { error } = await window.HKP.updateBookingSafe(booking.id, {
+                booking_status: 'Cancelled',
+                cancelled_at: new Date().toISOString(),
+                updated_at: new Date().toISOString()
+              });
+              if (error) throw error;
+
+              await window.HKP.logBookingHistory(booking.id, status, 'Cancelled', 'customer', booking.customer_name || 'Customer', 'Customer cancelled', 'Slot released');
+              window.HKP?.showToast?.('Booking cancelled successfully.', 'success');
+              location.reload();
+            } catch (cErr) {
+              alert('Could not cancel booking: ' + cErr.message);
+              cancelBtn.disabled = false;
+              cancelBtn.innerHTML = '<i class="fa-solid fa-ban"></i> Cancel Booking';
+            }
+          };
+        } else {
+          cancelBtn.style.display = 'none';
+        }
+      }
+
+      window.addEventListener('hkp:auth-ready', async function (e) {
+        const user = e.detail.user;
+        const params = new URLSearchParams(window.location.search);
+        const bookingId = params.get('id') || params.get('booking_id');
+
+        if (!bookingId) {
+          showError('No booking ID was provided in the URL.');
+          return;
+        }
+
+        if (!window.db) {
+          showError('Could not connect to the database.');
+          return;
+        }
+
+        async function loadAndRender() {
+          try {
+            const { data: booking, error } = await window.db
+              .from('bookings')
+              .select('*')
+              .eq('id', bookingId)
+              .eq('customer_id', user.id)  // Security: only fetch OWN bookings
+              .single();
+
+            if (error || !booking) {
+              showError('Booking not found or you do not have permission to view it.');
+              return;
+            }
+
+            await window.HKP.hydrateBookingServices(booking);
+            renderConfirmation(booking);
+          } catch (err) {
+            console.error('[Confirmation] Error:', err);
+            showError('An error occurred while loading your booking.');
+          }
+        }
+
+        await loadAndRender();
+
+        // Realtime updates: update confirmation page live when agent accepts/rejects
+        const channel = window.db.channel(`confirmation-${bookingId}`)
+          .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'bookings', filter: `id=eq.${bookingId}` }, () => {
+            loadAndRender();
+          })
+          .subscribe();
+        window.HKP?.registerRealtimeChannel?.(channel);
+      });
+    })();
+  </script>
+</body>
+</html>

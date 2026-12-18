@@ -1,0 +1,68 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Payments</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/customer.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body class="customer-page">
+  <header class="site-header"><div class="container navbar"><a href="../index.html" class="logo"><span class="logo-mark">C</span> Cleanora</a><nav class="nav-links"><a href="../index.html">Home</a><a href="../services.html">Services</a><a href="bookings.html">Bookings</a></nav><div class="nav-actions"><button class="btn btn-primary mobile-toggle">☰</button><button class="btn btn-outline" data-logout>Logout</button></div></div></header>
+  <main class="section">
+    <div class="container customer-layout">
+      <aside class="customer-sidebar" id="customer-sidebar"></aside>
+      <div class="customer-main">
+        <div class="section-header"><h2>Payments</h2><p>Payment history for your bookings</p></div>
+        <div class="panel table-wrap">
+          <table>
+            <thead><tr><th>Booking ID</th><th>Service</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody id="payments-tbody"><tr><td colspan="5">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/customer-portal.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      firebase.auth().onAuthStateChanged((user) => {
+        if (!user) {
+          window.location.href = '../auth.html';
+          return;
+        }
+        const tbody = document.getElementById('payments-tbody');
+        firebase.firestore().collection('bookings').where('customerId', '==', user.uid).onSnapshot((snap) => {
+          const rows = snap.docs.map((d) => ({ fbId: d.id, ...d.data() }));
+          rows.sort((a, b) => {
+            const ta = a.createdAt && a.createdAt.toDate ? a.createdAt.toDate().getTime() : 0;
+            const tb = b.createdAt && b.createdAt.toDate ? b.createdAt.toDate().getTime() : 0;
+            return tb - ta;
+          });
+          if (!rows.length) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px;">No payment records yet.</td></tr>';
+            return;
+          }
+          tbody.innerHTML = rows.map((b) => {
+            const pay = (b.paymentStatus || 'Pending').toString();
+            const badge = pay.toLowerCase() === 'paid' || pay.toLowerCase() === 'successful' ? 'success' : 'info';
+            return `<tr>
+              <td><strong>${b.bookingId || b.fbId}</strong></td>
+              <td>${window.HKP.getBookingServiceTitle(b)}</td>
+              <td>${window.HKP.formatBookingDateLabel(b)}</td>
+              <td>₹${Number(window.HKP.getBookingAmount(b)).toLocaleString()}</td>
+              <td><span class="badge ${badge}">${pay}</span></td>
+            </tr>`;
+          }).join('');
+        });
+      });
+    });
+  </script>
+</body>
+</html>

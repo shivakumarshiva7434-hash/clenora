@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Services</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/startup-theme.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="logo"><span class="logo-mark">C</span> Cleanora</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="services.html" class="active">Services</a>
+      </nav>
+      <div class="nav-actions"><a href="auth.html" class="btn btn-primary rd-book-btn">Login/Register</a><button class="mobile-toggle" aria-label="Open navigation" aria-expanded="false">☰</button></div>
+    </div>
+  </header>
+  <main class="section">
+    <div class="container">
+      <div class="garden-services-hero">
+        <span class="eyebrow"><i class="fa-solid fa-sparkles"></i> Multi-Category Home Care</span>
+        <h1>Cleanora Service Categories</h1>
+        <p>Browse verified categories, select multiple services across categories, and book together in one single checkout.</p>
+      </div>
+      <div class="filter-panel">
+        <div class="filter-grid">
+          <div>
+            <label>Category</label>
+            <select>
+              <option>All</option>
+              <option>Room Cleaning</option>
+              <option>Kitchen Cleaning</option>
+            </select>
+          </div>
+          <div>
+            <label>Duration</label>
+            <select>
+              <option>Any</option>
+              <option>Up to 2 hours</option>
+            </select>
+          </div>
+          <div>
+            <label>Availability</label>
+            <select>
+              <option>Available</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div id="services-grid" class="card-grid"></div>
+      <div class="garden-action-bar" id="services-multi-bar" style="display:none;margin-top:28px;">
+        <div id="services-selection-summary"></div>
+        <button type="button" class="btn btn-primary" id="services-book-all-btn" style="padding:14px 28px;font-size:1rem;">BOOK ALL SERVICES →</button>
+      </div>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand"><a href="index.html" class="logo"><span class="logo-mark">C</span><span>Cleanora</span></a>
+        <p>Professional home services, made simple. Book trusted professionals and enjoy a cleaner, happier home.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4><a href="index.html">Home</a><a href="services.html">Services</a><a href="about.html">About Us</a><a href="help.html">Help & Support</a>
+      </div>
+      <div>
+        <h4>Customer</h4><a href="services.html">Book a Service</a><a href="help.html">Help & FAQs</a>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p>hello@cleanora.com</p>
+        <p>+91 98765 43210</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">© 2026 Cleanora. All Rights Reserved.</div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/multi-category-cart.js"></script>
+  <script src="js/services.js"></script>
+</body>
+</html>

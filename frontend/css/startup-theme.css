@@ -1,0 +1,195 @@
+/* ============================================================
+   CLEANORA — Modern Startup UI Layer
+   Colors: Primary #0D9F91 | Navy #142D4A | BG #F7FAFC | Accent #FFB547 | Text #263746
+   Fonts: Plus Jakarta Sans (Headings) + Inter (Body & UI)
+   ============================================================ */
+
+:root {
+  --cln-primary: #0D9F91;
+  --cln-primary-dark: #097A6F;
+  --cln-navy: #142D4A;
+  --cln-bg: #F7FAFC;
+  --cln-white: #FFFFFF;
+  --cln-accent: #FFB547;
+  --cln-text: #263746;
+  --cln-muted: #607D9B;
+  --cln-border: #E2E8F0;
+}
+
+body {
+  background-color: #F7FAFC !important;
+  color: #263746;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6,
+.logo,
+.welcome-title,
+.stat-value,
+.section-heading {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+  letter-spacing: -0.02em;
+}
+
+button,
+.btn,
+.cdash-btn-primary,
+.cdash-btn-secondary,
+.btn-primary,
+.btn-outline {
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+}
+
+/* Smooth page transitions & scroll reveal */
+@keyframes cleanoraPageIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+main, .dash-main, .cdash-main {
+  animation: cleanoraPageIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reveal-up {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal-up.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main, .dash-main, .cdash-main { animation: none; }
+  .reveal-up { opacity: 1; transform: none; transition: none; }
+}
+
+/* Startup Card Elevation */
+.service-card,
+.garden-card,
+.agent-card,
+.dash-stat-card,
+.cdash-stat-card,
+.side-info-card,
+.agent-request-card,
+.agent-active-job-card {
+  border-color: #E2E8F0;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.service-card:hover,
+.garden-card:hover,
+.agent-card:hover,
+.dash-stat-card:hover,
+.cdash-stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 38px rgba(20, 45, 74, 0.09);
+  border-color: rgba(13, 159, 145, 0.38);
+}
+
+.card-image img,
+.garden-card-img-wrap img {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.service-card:hover .card-image img,
+.garden-card:hover .garden-card-img-wrap img {
+  transform: scale(1.05);
+}
+
+/* Gradient Hero Headers on Service Category & Dashboard Banners */
+.garden-services-hero {
+  background: linear-gradient(135deg, #142D4A 0%, #0D9F91 100%) !important;
+  color: #FFFFFF !important;
+  border-radius: 22px;
+  padding: 36px 32px !important;
+  margin-bottom: 28px;
+  box-shadow: 0 16px 36px rgba(20, 45, 74, 0.14);
+}
+.garden-services-hero .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 181, 71, 0.18);
+  color: #FFB547 !important;
+  border: 1px solid rgba(255, 181, 71, 0.45);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+}
+.garden-services-hero h1 {
+  color: #FFFFFF !important;
+  margin: 0 0 8px;
+  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+}
+.garden-services-hero p {
+  color: rgba(255, 255, 255, 0.86) !important;
+  margin: 0;
+  font-size: 1rem;
+}
+
+/* Unified Startup Sidebar Upgrade (Agent & Admin Dashboards) */
+.dash-header {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.dash-sidebar {
+  background: #142D4A !important;
+  color: #FFFFFF;
+}
+
+.dash-sidebar .sidebar-nav a {
+  color: rgba(255, 255, 255, 0.78) !important;
+  border-radius: 12px;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.dash-sidebar .sidebar-nav a:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #FFFFFF !important;
+}
+
+.dash-sidebar .sidebar-nav a.active {
+  background: linear-gradient(135deg, #0D9F91, #097A6F) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px rgba(13, 159, 145, 0.35);
+}
+
+.dash-sidebar .sidebar-logout-btn {
+  color: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+.dash-sidebar .sidebar-logout-btn:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.dash-welcome {
+  background: linear-gradient(135deg, #142D4A 0%, #1c3f66 60%, #0D9F91 100%);
+  color: #FFFFFF;
+  padding: 24px 28px;
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(20, 45, 74, 0.12);
+}
+
+.dash-welcome .welcome-title {
+  color: #FFFFFF !important;
+}
+.dash-welcome .welcome-subtitle {
+  color: rgba(255, 255, 255, 0.82) !important;
+}
+.dash-welcome .date-badge {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.dash-welcome .date-badge strong {
+  color: #FFB547;
+}

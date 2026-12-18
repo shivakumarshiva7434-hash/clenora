@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Post-Event Booking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <style>
+    .booking-page-container {
+      max-width: 800px;
+      margin: 40px auto;
+      background: var(--white);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+    .booking-page-header {
+      background: var(--bg-color);
+      padding: 30px;
+      border-bottom: 1px solid var(--border);
+    }
+    .booking-page-body {
+      padding: 30px;
+    }
+    .step-indicator {
+      display: flex;
+      margin-bottom: 30px;
+      gap: 10px;
+    }
+    .step {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      background: var(--bg-color);
+      border-radius: 8px;
+      font-weight: 600;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .step.active {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border-color: var(--primary);
+    }
+    .service-preview-box {
+      display: flex;
+      gap: 20px;
+      background: #f7faf9;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 30px;
+      border: 1px solid #e0eae8;
+    }
+    .service-preview-box img {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .summary-box {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border: 1px solid #e9ecef;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+    .summary-label {
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .summary-value {
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+    }
+    .section-title {
+      font-size: 1.25rem;
+      margin-bottom: 15px;
+      color: var(--text);
+      font-family: 'Poppins', sans-serif;
+    }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-color);
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .checkbox-item:hover {
+      border-color: var(--primary);
+    }
+    .checkbox-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+  <main class="section" style="background-color: #f4f6f8; min-height: 100vh; padding: 40px 16px;">
+    <div class="container">
+      <div class="booking-page-container">
+        
+        <div class="booking-page-header">
+          <div class="step-indicator">
+            <div class="step active" id="step1-tab">1. Booking Details</div>
+            <div class="step" id="step2-tab">2. Review & Confirm</div>
+          </div>
+          <h2 id="page-title">Post-Event Housekeeping Details</h2>
+        </div>
+
+        <div class="booking-page-body" id="booking-step-1">
+          <div class="service-preview-box" id="service-preview-container">
+            <img src="../images/post-event-housekeeping.jpg" alt="Post-Event Housekeeping" />
+            <div>
+              <div style="font-size:0.85rem; color:var(--primary); font-weight:700; text-transform:uppercase; margin-bottom:4px;">Housekeeping Works</div>
+              <h3 style="margin:0 0 8px; font-size:1.4rem;">Post-Event Housekeeping</h3>
+              <p style="color:var(--muted); margin:0 0 10px; font-size:0.95rem;">Professional cleanup and organization after parties, functions, and events.</p>
+              <div style="display:flex; gap:15px; font-size:0.9rem; font-weight:600;">
+                <span>⏱ Flexible Duration</span>
+              </div>
+            </div>
+          </div>
+
+          <form id="booking-details-form" class="hkp-booking-form">
+            <h3 class="section-title">Customer Information</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" name="customerName" id="f-customerName" required readonly style="background:#f0faf8;" />
+              </div>
+              <div class="form-group">
+                <label>Email *</label>
+                <input type="email" name="customerEmail" id="f-customerEmail" required readonly style="background:#f0faf8;" />
+              </div>
+            </div>
+            
+            <h3 class="section-title" style="margin-top:20px;">Event & Location Details</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Event Type *</label>
+                <select name="eventType" id="f-eventType" required style="width:100%; border:1px solid var(--border); border-radius:8px; padding:12px 14px; background-color:var(--white);">
+                  <option value="" disabled selected>Select Event Type ▼</option>
+                  <option value="Wedding">Wedding</option>
+                  <option value="Birthday Party">Birthday Party</option>
+                  <option value="Engagement">Engagement</option>
+                  <option value="Function">Function</option>
+                  <option value="Meeting">Meeting</option>
+                  <option value="Festival/Celebration">Festival/Celebration</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Property/Location Type *</label>
+                <select name="locationType" id="f-locationType" required style="width:100%; border:1px solid var(--border); border-radius:8px; padding:12px 14px; background-color:var(--white);">
+                  <option value="" disabled selected>Select Location Type ▼</option>
+                  <option value="Home">Home</option>
+                  <option value="Apartment">Apartment</option>
+                  <option value="Hall">Hall</option>
+                  <option value="Office">Office</option>
+                  <option value="Outdoor Area">Outdoor Area</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Number of Rooms/Areas *</label>
+                <input type="number" name="numberOfRooms" id="f-numberOfRooms" required min="1" placeholder="e.g. 3" />
+              </div>
+              <div class="form-group">
+                <label>Professionals Required *</label>
+                <input type="number" name="professionalsRequired" id="f-professionalsRequired" required min="1" placeholder="e.g. 2" />
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label>Service Address *</label>
+              <input type="text" name="address" id="f-address" required placeholder="Full street address, apartment, house no." />
+            </div>
+            <div class="form-group">
+              <label>Phone Number *</label>
+              <input type="tel" name="customerPhone" id="f-customerPhone" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Preferred Date *</label>
+                <input type="date" name="bookingDate" id="f-bookingDate" required />
+              </div>
+              <div class="form-group">
+                <label>Preferred Time *</label>
+                <select name="bookingTime" id="f-bookingTime" required>
+                  <option value="09:00 AM" selected>09:00 AM</option>
+                  <option value="11:00 AM">11:00 AM</option>
+                  <option value="02:00 PM">02:00 PM</option>
+                  <option value="04:00 PM">04:00 PM</option>
+                </select>
+              </div>
+            </div>
+
+            <h3 class="section-title" style="margin-top:20px;">Cleaning Services Required</h3>
+            <p style="color:var(--muted); margin-bottom: 15px; font-size:0.9rem;">Select one or more services to include in your post-event cleanup.</p>
+            <div class="services-grid" id="f-cleaningServices">
+              <label class="checkbox-item"><input type="checkbox" value="Floor Cleaning" class="custom-chk"> Floor Cleaning</label>
+              <label class="checkbox-item"><input type="checkbox" value="Room Cleaning" class="custom-chk"> Room Cleaning</label>
+              <label class="checkbox-item"><input type="checkbox" value="Bathroom Cleaning" class="custom-chk"> Bathroom Cleaning</label>
+              <label class="checkbox-item"><input type="checkbox" value="Kitchen Cleaning" class="custom-chk"> Kitchen Cleaning</label>
+              <label class="checkbox-item"><input type="checkbox" value="Window & Glass Cleaning" class="custom-chk"> Window & Glass Cleaning</label>
+              <label class="checkbox-item"><input type="checkbox" value="Table & Chair Cleaning" class="custom-chk"> Table & Chair Cleaning</label>
+              <label class="checkbox-item"><input type="checkbox" value="Decoration Waste Removal" class="custom-chk"> Decoration Waste Removal</label>
+              <label class="checkbox-item"><input type="checkbox" value="Food Waste Removal" class="custom-chk"> Food Waste Removal</label>
+              <label class="checkbox-item"><input type="checkbox" value="Dust & Cobweb Removal" class="custom-chk"> Dust & Cobweb Removal</label>
+              <label class="checkbox-item"><input type="checkbox" value="Deep Cleaning" class="custom-chk"> Deep Cleaning</label>
+              <label class="checkbox-item"><input type="checkbox" value="Sanitization" class="custom-chk"> Sanitization</label>
+              <label class="checkbox-item"><input type="checkbox" value="Final Cleanup" class="custom-chk"> Final Cleanup</label>
+            </div>
+
+            <div class="form-group">
+              <label>Additional Requirements / Special Instructions</label>
+              <textarea name="additionalInstructions" id="f-additionalInstructions" placeholder="Tell us what areas need special attention..."></textarea>
+            </div>
+
+            <div style="margin-top: 30px; display: flex; justify-content: flex-end;">
+              <button type="button" class="btn btn-primary" id="btn-review-booking" style="padding: 14px 28px; font-size: 1.1rem;">Review Booking <span>→</span></button>
+            </div>
+          </form>
+        </div>
+
+        <div class="booking-page-body" id="booking-step-2" style="display:none;">
+          <h3 class="section-title">Booking Summary</h3>
+          <div class="summary-box" id="booking-summary-container">
+            <!-- Will be populated by JS -->
+          </div>
+          
+          <div style="margin-top: 30px; display: flex; justify-content: space-between;">
+            <button type="button" class="btn btn-outline" id="btn-back-to-details">← Back to Edit</button>
+            <button type="button" class="btn btn-primary" id="btn-confirm-booking" style="padding: 14px 28px; font-size: 1.1rem; background-color: #0f9d8a;">Confirm Booking ✓</button>
+          </div>
+        </div>
+
+        <div class="booking-page-body" id="booking-step-3" style="display:none; text-align: center; padding: 60px 20px;">
+          <div style="width: 80px; height: 80px; background: #e6f6f4; color: #0f9d8a; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; margin: 0 auto 20px;">✓</div>
+          <h2 style="font-family: 'Poppins', sans-serif; color: var(--primary-dark); margin-bottom: 10px;">Booking Request Submitted</h2>
+          <p style="color: var(--muted); margin-bottom: 30px; font-size: 1.1rem;">Your request is pending. A professional will be assigned after review.</p>
+          
+          <div class="summary-box" style="text-align: left; max-width: 400px; margin: 0 auto 30px;" id="confirmation-details">
+            <!-- Populated by JS -->
+          </div>
+
+          <a href="bookings.html" class="btn btn-primary" style="padding: 12px 24px;">View My Bookings</a>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/common.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      firebase.auth().onAuthStateChanged((user) => {
+        if (!user) {
+          sessionStorage.setItem('hkp_after_auth', 'customer/book-post-event.html');
+          window.location.href = '../auth.html?mode=login';
+          return;
+        }
+
+        // Load customer data
+        firebase.firestore().collection('users').doc(user.uid).get().then(doc => {
+            const data = doc.exists ? doc.data() : { name: user.displayName, phone: '' };
+            document.getElementById('f-customerName').value = data.name || data.fullName || '';
+            document.getElementById('f-customerEmail').value = user.email || '';
+            document.getElementById('f-customerPhone').value = data.phone || '';
+            document.getElementById('f-address').value = data.address || '';
+        });
+
+        const todayStr = new Date().toISOString().split('T')[0];
+        document.getElementById('f-bookingDate').value = todayStr;
+        document.getElementById('f-bookingDate').min = todayStr;
+
+        let selectedServicesArr = [];
+
+        // Step navigation
+        document.getElementById('btn-review-booking').addEventListener('click', () => {
+          const form = document.getElementById('booking-details-form');
+          if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+          }
+
+          // Gather checkboxes
+          const checkboxes = document.querySelectorAll('.custom-chk:checked');
+          selectedServicesArr = Array.from(checkboxes).map(chk => chk.value);
+
+          if (selectedServicesArr.length === 0) {
+            window.HKP.showToast('Please select at least one cleaning service.', 'error');
+            return;
+          }
+
+          document.getElementById('booking-step-1').style.display = 'none';
+          document.getElementById('booking-step-2').style.display = 'block';
+          document.getElementById('step1-tab').classList.remove('active');
+          document.getElementById('step2-tab').classList.add('active');
+          document.getElementById('page-title').innerText = 'Review Booking';
+
+          const cDate = document.getElementById('f-bookingDate').value;
+          const cTime = document.getElementById('f-bookingTime').value;
+          const cPhone = document.getElementById('f-customerPhone').value;
+          const cAddr = document.getElementById('f-address').value;
+          const cInstr = document.getElementById('f-additionalInstructions').value;
+          const evtType = document.getElementById('f-eventType').value;
+          const locType = document.getElementById('f-locationType').value;
+          const numRooms = document.getElementById('f-numberOfRooms').value;
+          const numProfs = document.getElementById('f-professionalsRequired').value;
+
+          document.getElementById('booking-summary-container').innerHTML = `
+            <div class="summary-row"><span class="summary-label">Service</span><span class="summary-value">Post-Event Housekeeping</span></div>
+            <div class="summary-row"><span class="summary-label">Event Type</span><span class="summary-value">${evtType}</span></div>
+            <div class="summary-row"><span class="summary-label">Location Type</span><span class="summary-value">${locType}</span></div>
+            <div class="summary-row"><span class="summary-label">Rooms/Areas</span><span class="summary-value">${numRooms}</span></div>
+            <div class="summary-row"><span class="summary-label">Professionals</span><span class="summary-value">${numProfs}</span></div>
+            <hr style="border:none; border-top:1px dashed #ccc; margin:15px 0;" />
+            <div class="summary-row" style="display:flex; flex-direction:column; gap:5px;">
+              <span class="summary-label">Selected Services</span>
+              <span class="summary-value" style="text-align:left; font-weight:400;">${selectedServicesArr.join(', ')}</span>
+            </div>
+            <hr style="border:none; border-top:1px dashed #ccc; margin:15px 0;" />
+            <div class="summary-row"><span class="summary-label">Customer</span><span class="summary-value">${document.getElementById('f-customerName').value}</span></div>
+            <div class="summary-row"><span class="summary-label">Phone</span><span class="summary-value">${cPhone}</span></div>
+            <div class="summary-row"><span class="summary-label">Service Address</span><span class="summary-value">${cAddr}</span></div>
+            <div class="summary-row"><span class="summary-label">Date</span><span class="summary-value">${cDate}</span></div>
+            <div class="summary-row"><span class="summary-label">Time</span><span class="summary-value">${cTime}</span></div>
+            <div class="summary-row"><span class="summary-label">Instructions</span><span class="summary-value">${cInstr || 'None'}</span></div>
+          `;
+        });
+
+        document.getElementById('btn-back-to-details').addEventListener('click', () => {
+          document.getElementById('booking-step-2').style.display = 'none';
+          document.getElementById('booking-step-1').style.display = 'block';
+          document.getElementById('step2-tab').classList.remove('active');
+          document.getElementById('step1-tab').classList.add('active');
+          document.getElementById('page-title').innerText = 'Post-Event Housekeeping Details';
+        });
+
+        document.getElementById('btn-confirm-booking').addEventListener('click', async () => {
+          const btn = document.getElementById('btn-confirm-booking');
+          if (btn.disabled || btn.dataset.submitting === 'true') return;
+          btn.dataset.submitting = 'true';
+          btn.disabled = true;
+          btn.innerText = 'Submitting your booking...';
+
+          const bookingDocRef = btn.dataset.bookingDocId
+            ? firebase.firestore().collection('bookings').doc(btn.dataset.bookingDocId)
+            : firebase.firestore().collection('bookings').doc();
+          btn.dataset.bookingDocId = bookingDocRef.id;
+          const bookingId = `CLN-PE-${bookingDocRef.id.toUpperCase()}`;
+          
+          const bookingData = {
+            bookingId,
+            customerId: user.uid,
+            serviceName: 'Post-Event Housekeeping',
+            serviceCategory: 'Housekeeping Works',
+            eventType: document.getElementById('f-eventType').value,
+            locationType: document.getElementById('f-locationType').value,
+            numberOfRooms: document.getElementById('f-numberOfRooms').value,
+            professionalsRequired: document.getElementById('f-professionalsRequired').value,
+            selectedServices: selectedServicesArr,
+            customerName: document.getElementById('f-customerName').value,
+            email: user.email,
+            phone: document.getElementById('f-customerPhone').value,
+            address: document.getElementById('f-address').value,
+            serviceDate: document.getElementById('f-bookingDate').value,
+            serviceTime: document.getElementById('f-bookingTime').value,
+            specialInstructions: document.getElementById('f-additionalInstructions').value,
+            status: 'Pending',
+            bookingStatus: 'Pending',
+            paymentStatus: 'Pending',
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          };
+
+          try {
+            const result = await window.HKP.createBookingWithNotifications(bookingDocRef, bookingData);
+            
+            document.getElementById('booking-step-2').style.display = 'none';
+            document.getElementById('booking-step-3').style.display = 'block';
+            document.querySelector('.step-indicator').style.display = 'none';
+            document.getElementById('page-title').style.display = 'none';
+
+            document.getElementById('confirmation-details').innerHTML = `
+              <div class="summary-row"><span class="summary-label">Booking ID</span><span class="summary-value" style="color:var(--primary);">${bookingId}</span></div>
+              <div class="summary-row"><span class="summary-label">Service</span><span class="summary-value">${bookingData.serviceName}</span></div>
+              <div class="summary-row"><span class="summary-label">Date</span><span class="summary-value">${bookingData.serviceDate}</span></div>
+              <div class="summary-row"><span class="summary-label">Time</span><span class="summary-value">${bookingData.serviceTime}</span></div>
+              <div class="summary-row"><span class="summary-label">Status</span><span class="summary-value"><span class="badge" style="background:#d4edda; color:#155724; padding:4px 8px; border-radius:4px;">${bookingData.status}</span></span></div>
+            `;
+            sessionStorage.removeItem('hkp_pending_post_event');
+            if (!result.eligibleAgentIds.length) {
+              window.HKP.showToast('Your request was saved, but there is no active professional listed for this service yet.', 'info');
+            }
+
+          } catch (e) {
+            console.error(e);
+            window.HKP.showToast('Unable to submit your booking. Please try again.', 'error');
+            btn.dataset.submitting = 'false';
+            btn.disabled = false;
+            btn.innerText = 'Confirm Booking ✓';
+          }
+        });
+
+      });
+    });
+  </script>
+</body>
+</html>

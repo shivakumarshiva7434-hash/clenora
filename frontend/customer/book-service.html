@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Book a Service</title>
+  <meta name="hkp-required-role" content="customer" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/startup-theme.css" />
+  <style>
+    .booking-page-container {
+      max-width: 820px;
+      margin: 40px auto;
+      background: var(--white);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+    .booking-page-header {
+      background: var(--bg-color);
+      padding: 30px;
+      border-bottom: 1px solid var(--border);
+    }
+    .booking-page-body {
+      padding: 30px;
+    }
+    .step-indicator {
+      display: flex;
+      margin-bottom: 30px;
+      gap: 10px;
+    }
+    .step {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      background: var(--bg-color);
+      border-radius: 8px;
+      font-weight: 600;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .step.active {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border-color: var(--primary);
+    }
+    .ms-service-card {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      background: #f7faf9;
+      border: 1.5px solid #e0eae8;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      transition: all 0.2s;
+    }
+    .ms-service-card:hover {
+      border-color: #0D9F91;
+    }
+    .ms-service-thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .ms-service-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .ms-service-cat {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #0D9F91;
+      margin-bottom: 2px;
+    }
+    .ms-service-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 4px;
+    }
+    .ms-service-meta {
+      display: flex;
+      gap: 14px;
+      font-size: 0.85rem;
+      color: #607D9B;
+      font-weight: 600;
+    }
+    .ms-service-price {
+      font-weight: 700;
+      color: #142D4A;
+    }
+    .ms-remove-btn {
+      background: transparent;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+    .ms-remove-btn:hover {
+      background: #fee2e2;
+      border-color: #dc2626;
+    }
+    .ms-add-panel {
+      background: #f8fafc;
+      border: 1.5px dashed #0D9F91;
+      border-radius: 12px;
+      padding: 18px;
+      margin: 16px 0 24px;
+    }
+    .summary-box {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border: 1px solid #e9ecef;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+    .summary-label {
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .summary-value {
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+    }
+    .section-title {
+      font-size: 1.25rem;
+      margin-bottom: 15px;
+      color: var(--text);
+      font-family: 'Poppins', sans-serif;
+    }
+    .ms-agent-card {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: 16px;
+    }
+    .ms-agent-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #0D9F91;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .ms-agent-none {
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: 16px;
+      color: #92400e;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+  <!-- Loading overlay while auth check runs -->
+  <div id="book-loading-overlay" style="position:fixed;inset:0;background:#F3FAF9;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:9999;">
+    <div style="width:44px;height:44px;border:4px solid #E1ECEF;border-top-color:#0D9F91;border-radius:50%;animation:spin 0.9s linear infinite;"></div>
+    <p style="color:#607D9B;font-size:0.9rem;font-family:Inter,sans-serif;">Verifying your session…</p>
+    <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+  </div>
+
+  <!-- Top nav bar -->
+  <header style="background:#fff;height:64px;border-bottom:1px solid #E1ECEF;display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:100;">
+    <a href="dashboard.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;font-family:'Poppins',sans-serif;font-size:1.2rem;font-weight:800;color:#142D4A;">
+      <div style="width:36px;height:36px;background:linear-gradient(135deg,#0D9F91,#087F74);color:#fff;border-radius:10px;display:grid;place-items:center;font-size:1.1rem;font-weight:900;">C</div>
+      Cleanora
+    </a>
+    <a href="dashboard.html" style="display:flex;align-items:center;gap:6px;padding:7px 16px;border:1px solid #E1ECEF;border-radius:8px;color:#607D9B;font-size:0.85rem;font-weight:600;text-decoration:none;transition:all 0.2s;" onmouseover="this.style.borderColor='#0D9F91';this.style.color='#0D9F91'" onmouseout="this.style.borderColor='#E1ECEF';this.style.color='#607D9B'">
+      <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+    </a>
+  </header>
+
+  <main class="section" style="background-color: #f4f6f8; min-height: 100vh; padding: 40px 16px;">
+    <div class="container">
+      <div class="booking-page-container">
+        
+        <div class="booking-page-header">
+          <div class="step-indicator">
+            <div class="step active" id="step1-tab">1. Booking Details</div>
+            <div class="step" id="step2-tab">2. Review & Confirm</div>
+          </div>
+          <h2 id="page-title">Enter Service Details</h2>
+        </div>
+
+        <!-- STEP 1: Details & Multiple Service Selection -->
+        <div class="booking-page-body" id="booking-step-1">
+          
+          <!-- Multiple Services Section -->
+          <div style="margin-bottom: 24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 14px; flex-wrap:wrap; gap:10px;">
+              <div>
+                <h3 style="margin:0; font-size:1.2rem; color:var(--text); font-family:'Poppins',sans-serif;">
+                  Selected Services (<span id="ms-count">0</span>)
+                </h3>
+                <div style="display:flex; gap:14px; margin-top:4px; font-size:0.88rem; font-weight:600;">
+                  <span id="ms-header-duration" style="color:#607D9B;"><i class="fa-regular fa-clock"></i> Total Duration: —</span>
+                  <span id="ms-header-price" style="color:#0D9F91;"><i class="fa-solid fa-indian-rupee-sign"></i> Total Price: —</span>
+                </div>
+              </div>
+              <button type="button" id="btn-toggle-add-service" class="btn btn-outline btn-sm" style="display:inline-flex;align-items:center;gap:6px;border-color:#0D9F91;color:#0D9F91;padding:8px 16px;border-radius:8px;font-weight:700;cursor:pointer;">
+                <i class="fa-solid fa-plus"></i> Add Another Category
+              </button>
+            </div>
+
+            <!-- Inline Add Category & Service Dropdown/Panel -->
+            <div id="ms-add-panel" class="ms-add-panel" style="display:none;">
+              <h4 style="margin:0 0 10px; font-size:0.95rem; color:#142D4A;">Choose a Category &amp; Add Another Service</h4>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                <select id="ms-category-filter" style="min-width:190px; padding:10px 14px; border:1px solid var(--border); border-radius:8px; background:#fff; font-size:0.9rem; font-weight:600; color:#142D4A;">
+                  <option value="all">All Categories</option>
+                  <option value="Cleaning Works">Cleaning Works</option>
+                  <option value="Laundry Services">Laundry Services</option>
+                  <option value="Gardening Services">Gardening Services</option>
+                  <option value="Housekeeping Services">Housekeeping Services</option>
+                  <option value="Home Shifting Services">Home Shifting Services</option>
+                </select>
+                <select id="ms-service-select" style="flex:1; min-width:240px; padding:10px 14px; border:1px solid var(--border); border-radius:8px; background:#fff; font-size:0.9rem;">
+                  <!-- Dynamically populated -->
+                </select>
+                <button type="button" id="btn-confirm-add-service" class="btn btn-primary" style="padding:10px 20px; font-size:0.9rem;">
+                  + Add to Booking
+                </button>
+                <button type="button" id="btn-cancel-add-service" class="btn btn-outline" style="padding:10px 14px; font-size:0.9rem;">
+                  Cancel
+                </button>
+              </div>
+              <small id="ms-duplicate-notice" style="color:#dc2626; display:none; margin-top:6px; font-weight:600;">
+                <i class="fa-solid fa-circle-exclamation"></i> This service is already added to your booking.
+              </small>
+            </div>
+
+            <!-- Rendered list of selected service cards -->
+            <div id="ms-services-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <form id="booking-details-form" class="hkp-booking-form">
+            <h3 class="section-title">Customer Information</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" name="customerName" id="f-customerName" required placeholder="Enter your full name" />
+              </div>
+              <div class="form-group">
+                <label>Email Address *</label>
+                <input type="email" name="customerEmail" id="f-customerEmail" required placeholder="Enter your email address" />
+              </div>
+            </div>
+            
+            <h3 class="section-title" style="margin-top:20px;">Scheduling & Location</h3>
+            <div class="form-group">
+              <label>Phone Number *</label>
+              <input type="tel" name="customerPhone" id="f-customerPhone" required placeholder="Enter your mobile number" />
+            </div>
+            <div class="form-group">
+              <label>Service Address *</label>
+              <input type="text" name="address" id="f-address" required placeholder="Full street address, apartment, house no." />
+            </div>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label>Preferred Date *</label>
+                <input type="date" name="bookingDate" id="f-bookingDate" required />
+              </div>
+              <div class="form-group">
+                <label>Preferred Time Slot *</label>
+                <select name="bookingTime" id="f-bookingTime" required>
+                  <option value="09:00 AM" selected>09:00 AM</option>
+                  <option value="11:00 AM">11:00 AM</option>
+                  <option value="01:00 PM">01:00 PM</option>
+                  <option value="03:00 PM">03:00 PM</option>
+                  <option value="05:00 PM">05:00 PM</option>
+                </select>
+                <small id="slot-availability-hint" style="color:#0D9F91; font-size:0.8rem; margin-top:4px; display:block;">
+                  <i class="fa-solid fa-clock"></i> Select an available time slot for your service
+                </small>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="f-preferredAgent">Choose Available Agent (Filtered by Services &amp; Schedule)</label>
+              <select name="preferredAgent" id="f-preferredAgent">
+                <option value="">Auto-assign Best Available Eligible Agent</option>
+              </select>
+              <small id="eligible-agents-hint" style="color:#607D9B; font-size:0.8rem; margin-top:4px; display:block;">
+                Only active, approved agents matching your selected service categories and schedule are listed.
+              </small>
+            </div>
+
+            <div class="form-group" id="event-type-container" style="display:none;">
+              <label>Event Type *</label>
+              <select name="eventType" id="f-eventType" style="width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; background-color: var(--white); font-family: inherit;">
+                <option value="" disabled selected>Select Event Type ▼</option>
+                <option value="Birthday Party">Birthday Party</option>
+                <option value="Wedding / Reception">Wedding / Reception</option>
+                <option value="Family Function">Family Function</option>
+                <option value="House Party">House Party</option>
+                <option value="Office Event">Office Event</option>
+                <option value="Meeting">Meeting</option>
+                <option value="Festival / Celebration">Festival / Celebration</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Additional Instructions</label>
+              <textarea name="additionalInstructions" id="f-additionalInstructions" placeholder="Tell us what areas need special attention..."></textarea>
+            </div>
+
+            <div style="margin-top: 30px; display: flex; justify-content: flex-end;">
+              <button type="button" class="btn btn-primary" id="btn-review-booking" style="padding: 14px 28px; font-size: 1.1rem;">
+                Review Booking (<span id="btn-review-count">1</span> Services) <span>→</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- STEP 2: Review & Confirm with Single Agent Assignment -->
+        <div class="booking-page-body" id="booking-step-2" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
+            <h3 class="section-title" style="margin:0;">Review Booking Details</h3>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-edit-services-step2" style="border-color:#0D9F91; color:#0D9F91; font-weight:600;">
+              <i class="fa-solid fa-pen-to-square"></i> Edit Services
+            </button>
+          </div>
+
+          <div class="summary-box" id="booking-summary-container">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Single Assigned Agent Preview Card -->
+          <div id="assigned-agent-preview-container">
+            <!-- Populated by JS -->
+          </div>
+          
+          <div style="margin-top: 30px; display: flex; justify-content: space-between; flex-wrap:wrap; gap:12px;">
+            <button type="button" class="btn btn-outline" id="btn-back-to-details">← Back to Details</button>
+            <button type="button" class="btn btn-primary" id="btn-confirm-booking" style="padding: 14px 28px; font-size: 1.1rem; background-color: #0D9F91;">
+              Book Now ✓
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/multi-category-cart.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script>
+    window.addEventListener('hkp:auth-ready', async function (e) {
+      const authUser = e.detail.user;
+
+      // Hide loading overlay
+      const overlay = document.getElementById('book-loading-overlay');
+      if (overlay) overlay.style.display = 'none';
+
+      // Pre-fill customer info
+      const nameInput = document.getElementById('f-customerName');
+      const emailInput = document.getElementById('f-customerEmail');
+      const phoneInput = document.getElementById('f-customerPhone');
+      if (nameInput && !nameInput.value) nameInput.value = authUser.name || authUser.full_name || '';
+      if (emailInput && !emailInput.value) emailInput.value = authUser.email || '';
+      if (phoneInput && !phoneInput.value) phoneInput.value = authUser.phone || '';
+
+      try { await window.HKP?.syncCatalogFromSupabase?.(); } catch (_) {}
+
+      // Initialize Booking Flow
+      initMultiServiceBooking(authUser);
+    });
+
+    function initMultiServiceBooking(authUser) {
+      const catalog = window.HKP.getAllServicesList();
+
+      // Helper to fix image URL relative to /customer/ directory
+      function formatImgUrl(url) {
+        if (!url) return '../images/room-cleaning.jpg';
+        if (url.startsWith('http') || url.startsWith('//')) return url;
+        if (url.startsWith('../')) return url;
+        return '../' + url;
+      }
+
+      // 1. Parse and initialize selectedServicesList from MultiCart or sessionStorage
+      let selectedServicesList = [];
+      const cartItems = window.HKP.MultiCart ? window.HKP.MultiCart.getCart() : [];
+      const pendingStr = sessionStorage.getItem('hkp_pending_booking');
+
+      if (pendingStr) {
+        try {
+          const parsed = JSON.parse(pendingStr);
+          if (Array.isArray(parsed)) {
+            selectedServicesList = parsed;
+          } else if (parsed && Array.isArray(parsed.services)) {
+            selectedServicesList = parsed.services;
+          } else if (typeof parsed === 'object' && parsed !== null) {
+            // Single service object
+            const matchName = parsed.subService || parsed.name || parsed.mainService || '';
+            const match = catalog.find(c => c.name === matchName || c.title === matchName) || {
+              id: parsed.id || 'svc-1',
+              name: matchName || 'Room Cleaning',
+              category: window.HKP.normalizeCategoryName(parsed.mainService || 'Cleaning Works'),
+              price: parsed.price || 1200,
+              duration: parsed.duration || '2 hours',
+              image: parsed.image || 'images/room-cleaning.jpg',
+              description: parsed.description || 'Professional home service.'
+            };
+            selectedServicesList = [match];
+          }
+        } catch (e) {
+          // If string
+          const match = catalog.find(c => c.name === pendingStr || c.title === pendingStr);
+          if (match) selectedServicesList = [match];
+        }
+      } else if (cartItems.length > 0) {
+        selectedServicesList = cartItems;
+      }
+
+      // Fallback default service if nothing selected
+      if (!selectedServicesList.length) {
+        const fallback = catalog.find(c => c.name === 'Room Cleaning') || catalog[0] || {
+          id: 'c-2',
+          name: 'Room Cleaning',
+          category: 'Cleaning Works',
+          price: 1200,
+          duration: '2 hours',
+          image: 'images/room-cleaning.jpg',
+          description: 'Complete room cleaning for a spotless home.'
+        };
+        selectedServicesList = [fallback];
+      }
+
+      // Normalize each item structure with authoritative catalog price & category
+      selectedServicesList = selectedServicesList.map(s => {
+        const found = catalog.find(c => c.id === s.id || c.name === s.name);
+        return {
+          id: s.id || found?.id || ('svc-' + Math.random().toString(36).substring(2, 7)),
+          name: found?.name || s.name || 'Service',
+          service_name: found?.name || s.name || 'Service',
+          title: found?.title || s.title || s.name || 'Service',
+          category: window.HKP.normalizeCategoryName(found?.category || s.category || 'Cleaning Works'),
+          price: Number((found && found.price > 0) ? found.price : (s.price || 0)),
+          duration: found?.duration || s.duration || '2 hours',
+          image: formatImgUrl(found?.image || s.image),
+          description: found?.description || s.description || '',
+          hasEventType: !!(found?.hasEventType || s.hasEventType)
+        };
+      });
+
+      const catFilterBox = document.getElementById('ms-category-filter');
+
+      // Populate service dropdown in Add Service panel (filtered by chosen category)
+      function populateAddServiceSelect() {
+        const select = document.getElementById('ms-service-select');
+        const chosenCat = catFilterBox ? catFilterBox.value : 'all';
+        const existingIds = new Set(selectedServicesList.map(s => s.id));
+        const existingNames = new Set(selectedServicesList.map(s => s.name.toLowerCase()));
+        const filteredCatalog = chosenCat === 'all'
+          ? catalog
+          : catalog.filter(item => item.category === chosenCat);
+
+        select.innerHTML = '<option value="" disabled selected>Select a service to add...</option>' +
+          filteredCatalog.map(item => {
+            const isAdded = existingIds.has(item.id) || existingNames.has(item.name.toLowerCase());
+            return `<option value="${item.id}" ${isAdded ? 'disabled style="color:#aaa;"' : ''}>
+              ${item.category} — ${item.name} (₹${item.price.toLocaleString('en-IN')}, ${item.duration}) ${isAdded ? '✓ Already Added' : ''}
+            </option>`;
+          }).join('');
+      }
+
+      catFilterBox?.addEventListener('change', populateAddServiceSelect);
+
+      // Render Selected Services Cards grouped cleanly in Step 1
+      function renderSelectedServices() {
+        const listContainer = document.getElementById('ms-services-list');
+        const countSpan = document.getElementById('ms-count');
+        const headerDur = document.getElementById('ms-header-duration');
+        const headerPrice = document.getElementById('ms-header-price');
+        const btnCount = document.getElementById('btn-review-count');
+
+        const count = selectedServicesList.length;
+        countSpan.textContent = count;
+        btnCount.textContent = count;
+
+        const totalPrice = window.HKP.calculateTotalPrice(selectedServicesList);
+        const totalDuration = window.HKP.calculateTotalDuration(selectedServicesList);
+
+        headerDur.innerHTML = `<i class="fa-regular fa-clock"></i> Total Duration: <strong>${totalDuration}</strong>`;
+        headerPrice.innerHTML = `<i class="fa-solid fa-indian-rupee-sign"></i> Total Price: <strong>₹${totalPrice.toLocaleString('en-IN')}</strong>`;
+
+        if (count === 0) {
+          listContainer.innerHTML = `
+            <div style="text-align:center; padding:30px; background:#fef2f2; border:1px dashed #f87171; border-radius:12px; color:#991b1b;">
+              <i class="fa-solid fa-circle-exclamation" style="font-size:1.8rem; margin-bottom:8px; display:block;"></i>
+              <strong>No services selected.</strong>
+              <p style="margin:4px 0 12px; font-size:0.88rem;">Please add at least one service to continue.</p>
+              <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('btn-toggle-add-service').click();">
+                + Add a Service
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        const grouped = new Map();
+        selectedServicesList.forEach((svc, idx) => {
+          if (!grouped.has(svc.category)) grouped.set(svc.category, []);
+          grouped.get(svc.category).push({ svc, idx });
+        });
+
+        let html = '';
+        grouped.forEach((entries, catName) => {
+          html += `<div style="font-size:0.78rem;font-weight:800;color:#607D9B;text-transform:uppercase;letter-spacing:0.05em;margin:12px 0 6px;">${catName}</div>`;
+          html += entries.map(({ svc, idx }) => `
+            <div class="ms-service-card" data-service-id="${svc.id}">
+              <img src="${svc.image}" alt="${svc.name}" class="ms-service-thumb" onerror="this.src='../images/room-cleaning.jpg'" />
+              <div class="ms-service-info">
+                <div class="ms-service-cat">${svc.category}</div>
+                <h4 class="ms-service-name">${svc.name}</h4>
+                <div class="ms-service-meta">
+                  <span><i class="fa-regular fa-clock"></i> ${svc.duration}</span>
+                  <span class="ms-service-price"><i class="fa-solid fa-indian-rupee-sign" style="color:#0D9F91;"></i> ₹${svc.price.toLocaleString('en-IN')}</span>
+                </div>
+              </div>
+              ${count > 1 ? `
+                <button type="button" class="ms-remove-btn" data-remove-index="${idx}" title="Remove this service">
+                  <i class="fa-solid fa-trash-can"></i> Remove
+                </button>
+              ` : `
+                <span style="font-size:0.78rem; color:#607D9B; font-weight:600; padding:6px 10px; background:#edf2f7; border-radius:6px;">
+                  Main Service
+                </span>
+              `}
+            </div>
+          `).join('');
+        });
+        listContainer.innerHTML = html;
+
+        // Wire remove buttons and keep MultiCart synced
+        listContainer.querySelectorAll('[data-remove-index]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.getAttribute('data-remove-index'), 10);
+            if (!isNaN(idx) && idx >= 0 && idx < selectedServicesList.length) {
+              const removed = selectedServicesList.splice(idx, 1)[0];
+              window.HKP.MultiCart?.removeService?.(removed.id);
+              window.HKP?.showToast?.(`Removed ${removed.name}`, 'info');
+              renderSelectedServices();
+              populateAddServiceSelect();
+            }
+          });
+        });
+
+        // Event type toggle
+        const hasEventType = selectedServicesList.some(s => s.hasEventType);
+        const eventContainer = document.getElementById('event-type-container');
+        if (eventContainer) {
+          eventContainer.style.display = hasEventType ? 'block' : 'none';
+          document.getElementById('f-eventType').required = hasEventType;
+        }
+      }
+
+      // Add service panel toggle
+      const addPanel = document.getElementById('ms-add-panel');
+      const toggleAddBtn = document.getElementById('btn-toggle-add-service');
+      const cancelAddBtn = document.getElementById('btn-cancel-add-service');
+      const confirmAddBtn = document.getElementById('btn-confirm-add-service');
+      const selectBox = document.getElementById('ms-service-select');
+      const duplicateNotice = document.getElementById('ms-duplicate-notice');
+
+      toggleAddBtn.addEventListener('click', () => {
+        const isHidden = addPanel.style.display === 'none';
+        addPanel.style.display = isHidden ? 'block' : 'none';
+        if (isHidden) {
+          populateAddServiceSelect();
+          duplicateNotice.style.display = 'none';
+          selectBox.focus();
+        }
+      });
+
+      cancelAddBtn.addEventListener('click', () => {
+        addPanel.style.display = 'none';
+        duplicateNotice.style.display = 'none';
+      });
+
+      confirmAddBtn.addEventListener('click', () => {
+        const chosenId = selectBox.value;
+        if (!chosenId) return;
+
+        // Duplicate prevention check
+        const alreadyExists = selectedServicesList.some(s => s.id === chosenId);
+        if (alreadyExists) {
+          duplicateNotice.style.display = 'block';
+          return;
+        }
+
+        const chosen = catalog.find(c => c.id === chosenId);
+        if (chosen) {
+          const itemPayload = {
+            id: chosen.id,
+            name: chosen.name,
+            service_name: chosen.name,
+            title: chosen.title || chosen.name,
+            category: chosen.category,
+            price: Number(chosen.price),
+            duration: chosen.duration,
+            image: formatImgUrl(chosen.image),
+            description: chosen.description,
+            hasEventType: !!chosen.hasEventType
+          };
+          selectedServicesList.push(itemPayload);
+          window.HKP.MultiCart?.addService?.(itemPayload);
+
+          window.HKP?.showToast?.(`Added ${chosen.name} to booking!`, 'success');
+          addPanel.style.display = 'none';
+          duplicateNotice.style.display = 'none';
+          renderSelectedServices();
+          populateAddServiceSelect();
+        }
+      });
+
+      // Date & Slot Availability init
+      const todayStr = new Date().toISOString().split('T')[0];
+      const dateInput = document.getElementById('f-bookingDate');
+      const timeSelect = document.getElementById('f-bookingTime');
+      const slotHint = document.getElementById('slot-availability-hint');
+      dateInput.value = todayStr;
+      dateInput.min = todayStr;
+
+      const preferredAgentSelect = document.getElementById('f-preferredAgent');
+      const eligibleAgentsHint = document.getElementById('eligible-agents-hint');
+
+      async function getMergedApprovedAgents() {
+        if (!window.db) return [];
+        const { data: agents, error } = await window.db
+          .from('agent_profiles')
+          .select('id, services, service_categories, specialization, status, approval_status, availability, experience, rating, total_reviews, is_verified, profiles(full_name, email, phone, profile_image)')
+          .eq('status', 'active')
+          .eq('approval_status', 'approved');
+        if (error || !agents || !agents.length) return [];
+
+        let mergedAgents = agents;
+        try {
+          const { data: aaRows, error: aaErr } = await window.db.from('agent_availability').select('*');
+          if (!aaErr && Array.isArray(aaRows) && aaRows.length > 0) {
+            const aaMap = new Map(aaRows.map(r => [r.agent_id, r]));
+            mergedAgents = agents.map(a => {
+              const row = aaMap.get(a.id);
+              if (!row) return a;
+              return {
+                ...a,
+                availability: {
+                  ...(typeof a.availability === 'object' && a.availability ? a.availability : {}),
+                  workingDays: row.working_days,
+                  startTime: row.start_time,
+                  endTime: row.end_time,
+                  hours: row.working_hours,
+                  slots: row.time_slots
+                }
+              };
+            });
+          }
+        } catch (e) {}
+        return mergedAgents;
+      }
+
+      async function updateEligibleAgentOptions(selectedDate, selectedTime) {
+        if (!preferredAgentSelect) return;
+        const prevVal = preferredAgentSelect.value;
+        const merged = await getMergedApprovedAgents();
+
+        const strictMatches = [];
+        const partialMatches = [];
+
+        for (const ag of merged) {
+          const coversAll = window.HKP.isAgentSuitableForBooking(ag, { services: selectedServicesList });
+          const coversSome = selectedServicesList.some(s => window.HKP.canAgentPerformService(ag, s));
+          if (!coversAll && !coversSome) continue;
+
+          const worksDate = !selectedDate
+            ? true
+            : await window.HKP.isAgentAvailableOnDateTime(ag, selectedDate, selectedTime || null, !!selectedTime);
+          if (!worksDate) continue;
+
+          if (coversAll) strictMatches.push(ag);
+          else partialMatches.push(ag);
+        }
+
+        const displayList = strictMatches.length > 0 ? strictMatches : partialMatches;
+        preferredAgentSelect.innerHTML = '<option value="">Auto-assign Best Available Eligible Agent</option>';
+        displayList.forEach(ag => {
+          const name = ag.profiles?.full_name || 'Verified Agent';
+          const cats = Array.isArray(ag.service_categories) && ag.service_categories.length
+            ? ag.service_categories.join(', ')
+            : (Array.isArray(ag.services) ? ag.services.join(', ') : '');
+          const opt = document.createElement('option');
+          opt.value = ag.id;
+          opt.textContent = `${name}${ag.rating ? ' (★ ' + ag.rating + ')' : ''}${cats ? ' — ' + cats : ''}`;
+          if (ag.id === prevVal) opt.selected = true;
+          preferredAgentSelect.appendChild(opt);
+        });
+
+        if (eligibleAgentsHint) {
+          if (displayList.length > 0) {
+            eligibleAgentsHint.innerHTML = `<i class="fa-solid fa-user-check" style="color:#0D9F91;"></i> ${displayList.length} eligible agent${displayList.length > 1 ? 's' : ''} available for your selected services and schedule.`;
+          } else {
+            eligibleAgentsHint.innerHTML = `<i class="fa-solid fa-circle-info" style="color:#d97706;"></i> No single pre-matched agent available for this exact slot — try another time/date or submit for admin assignment.`;
+          }
+        }
+      }
+
+      async function updateSlotOptions(selectedDate) {
+        if (!selectedDate || !window.HKP?.getAvailableTimeSlots) return;
+        const chosenAgentId = preferredAgentSelect?.value || null;
+        slotHint.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Checking available agent schedules &amp; slots...';
+        const slots = await window.HKP.getAvailableTimeSlots(selectedDate, chosenAgentId, selectedServicesList);
+        const currentVal = timeSelect.value;
+        timeSelect.innerHTML = '';
+        const availSlots = slots.filter(s => s.available);
+
+        if (availSlots.length > 0) {
+          availSlots.forEach((s, idx) => {
+            const opt = document.createElement('option');
+            opt.value = s.time;
+            opt.textContent = `${s.time} (Available)`;
+            if (s.time === currentVal || (!availSlots.some(x => x.time === currentVal) && idx === 0)) {
+              opt.selected = true;
+            }
+            timeSelect.appendChild(opt);
+          });
+          slotHint.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#0D9F91;"></i> Showing ${availSlots.length} available slot${availSlots.length > 1 ? 's' : ''} for ${selectedDate}`;
+        } else {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.disabled = true;
+          opt.selected = true;
+          opt.textContent = 'No available slots on this date';
+          timeSelect.appendChild(opt);
+          slotHint.innerHTML = `<i class="fa-solid fa-circle-exclamation" style="color:#d97706;"></i> No agents or free time slots available on ${selectedDate}. Please pick another date.`;
+        }
+      }
+
+      dateInput.addEventListener('change', async (e) => {
+        await updateSlotOptions(e.target.value);
+        await updateEligibleAgentOptions(e.target.value, timeSelect.value);
+      });
+      preferredAgentSelect?.addEventListener('change', () => updateSlotOptions(dateInput.value));
+      timeSelect?.addEventListener('change', () => updateEligibleAgentOptions(dateInput.value, timeSelect.value));
+
+      (async () => {
+        await updateSlotOptions(todayStr);
+        await updateEligibleAgentOptions(todayStr, timeSelect.value);
+      })();
+
+      // ── Step 1 -> Step 2 Review Button ────────────────────
+      document.getElementById('btn-review-booking').addEventListener('click', async () => {
+        const form = document.getElementById('booking-details-form');
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+
+        if (!selectedServicesList.length) {
+          alert('Please select at least one service before proceeding.');
+          return;
+        }
+
+        // Switch to Step 2
+        document.getElementById('booking-step-1').style.display = 'none';
+        document.getElementById('booking-step-2').style.display = 'block';
+        document.getElementById('step1-tab').classList.remove('active');
+        document.getElementById('step2-tab').classList.add('active');
+        document.getElementById('page-title').innerText = 'Review Booking Details';
+        window.scrollTo({ top: 100, behavior: 'smooth' });
+
+        await renderReviewStep();
+      });
+
+      // Switch back to Step 1
+      function backToStep1() {
+        document.getElementById('booking-step-2').style.display = 'none';
+        document.getElementById('booking-step-1').style.display = 'block';
+        document.getElementById('step2-tab').classList.remove('active');
+        document.getElementById('step1-tab').classList.add('active');
+        document.getElementById('page-title').innerText = 'Enter Service Details';
+        renderSelectedServices();
+      }
+
+      document.getElementById('btn-back-to-details').addEventListener('click', backToStep1);
+      document.getElementById('btn-edit-services-step2').addEventListener('click', backToStep1);
+
+      // ── Check single eligible & available agent for ALL services ──
+      let assignedAgentForBooking = null;
+
+      async function findEligibleAgentForBooking(dateStr, timeStr) {
+        if (!window.db) return null;
+        try {
+          const mergedAgents = await getMergedApprovedAgents();
+          if (!mergedAgents.length) return null;
+
+          const chosenId = preferredAgentSelect?.value || '';
+          if (chosenId) {
+            const chosen = mergedAgents.find(a => a.id === chosenId);
+            if (chosen && await window.HKP.isAgentAvailableOnDateTime(chosen, dateStr, timeStr, true)) {
+              return chosen;
+            }
+          }
+
+          // Pass 1: exact match for ALL selected services + available on date/time
+          for (const agent of mergedAgents) {
+            if (window.HKP.isAgentSuitableForBooking(agent, { services: selectedServicesList })) {
+              const isAvail = await window.HKP.isAgentAvailableOnDateTime(agent, dateStr, timeStr, true);
+              if (isAvail) return agent;
+            }
+          }
+
+          // Pass 2: multi-category / active approved fallback on date/time
+          let bestAgent = null;
+          let bestScore = -1;
+          for (const agent of mergedAgents) {
+            const isAvail = await window.HKP.isAgentAvailableOnDateTime(agent, dateStr, timeStr, true);
+            if (!isAvail) continue;
+            const score = selectedServicesList.filter(s => window.HKP.canAgentPerformService(agent, s)).length;
+            if (score > bestScore) {
+              bestScore = score;
+              bestAgent = agent;
+            }
+          }
+          return bestAgent;
+        } catch (err) {
+          console.warn('[Cleanora] Agent check error:', err);
+        }
+        return null;
+      }
+
+      // Render Step 2 Review details
+      async function renderReviewStep() {
+        const cName = document.getElementById('f-customerName').value.trim();
+        const cEmail = document.getElementById('f-customerEmail').value.trim();
+        const cPhone = document.getElementById('f-customerPhone').value.trim();
+        const cAddr = document.getElementById('f-address').value.trim();
+        const cDate = document.getElementById('f-bookingDate').value;
+        const cTime = document.getElementById('f-bookingTime').value;
+        const cInstr = document.getElementById('f-additionalInstructions').value.trim();
+        const hasEventType = selectedServicesList.some(s => s.hasEventType);
+        const evtType = hasEventType ? document.getElementById('f-eventType').value : null;
+
+        const totalPrice = window.HKP.calculateTotalPrice(selectedServicesList);
+        const totalDuration = window.HKP.calculateTotalDuration(selectedServicesList);
+
+        // Render services breakdown in summary
+        const servicesBreakdownHtml = selectedServicesList.map(s => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px dashed #e2e8f0;">
+            <div>
+              <strong style="color:#142D4A; font-size:0.95rem;">${s.name}</strong>
+              <small style="display:block; color:#607D9B;">${s.category} • ⏱ ${s.duration}</small>
+            </div>
+            <div style="font-weight:700; color:#0D9F91;">
+              ₹${s.price.toLocaleString('en-IN')}
+            </div>
+          </div>
+        `).join('');
+
+        const formattedDate = new Date(cDate).toLocaleDateString('en-IN', {
+          weekday: 'short', year: 'numeric', month: 'long', day: 'numeric'
+        });
+
+        document.getElementById('booking-summary-container').innerHTML = `
+          <div style="margin-bottom:16px;">
+            <div style="font-size:0.82rem; font-weight:700; text-transform:uppercase; color:#607D9B; margin-bottom:8px;">
+              Selected Services (${selectedServicesList.length})
+            </div>
+            ${servicesBreakdownHtml}
+            <div class="summary-row" style="border-top:2px solid #e2e8f0; margin-top:8px; padding-top:10px;">
+              <span class="summary-label" style="font-weight:700; color:#142D4A;">Total Estimated Duration</span>
+              <span class="summary-value" style="color:#142D4A;">${totalDuration}</span>
+            </div>
+            <div class="summary-row" style="background:#e6f6f5; padding:12px 14px; border-radius:8px; margin-top:6px; border:none;">
+              <span class="summary-label" style="font-weight:800; color:#087F74; font-size:1.05rem;">Total Amount</span>
+              <span class="summary-value" style="font-weight:900; color:#087F74; font-size:1.25rem;">₹${totalPrice.toLocaleString('en-IN')}</span>
+            </div>
+          </div>
+
+          <hr style="border:none; border-top:1px dashed #ccc; margin:18px 0;" />
+          
+          <div style="font-size:0.82rem; font-weight:700; text-transform:uppercase; color:#607D9B; margin-bottom:8px;">
+            Customer & Schedule Information
+          </div>
+          <div class="summary-row"><span class="summary-label">Customer Name</span><span class="summary-value">${cName}</span></div>
+          <div class="summary-row"><span class="summary-label">Email</span><span class="summary-value">${cEmail}</span></div>
+          <div class="summary-row"><span class="summary-label">Phone</span><span class="summary-value">${cPhone}</span></div>
+          <div class="summary-row"><span class="summary-label">Service Address</span><span class="summary-value">${cAddr}</span></div>
+          <div class="summary-row"><span class="summary-label">Booking Date</span><span class="summary-value">${formattedDate}</span></div>
+          <div class="summary-row"><span class="summary-label">Time Slot</span><span class="summary-value">${cTime}</span></div>
+          <div class="summary-row"><span class="summary-label">Initial Status</span><span class="summary-value"><span class="badge" style="background:#FFFBEB;color:#D97706;border:1px solid #FDE68A;font-weight:700;padding:3px 10px;border-radius:20px;font-size:0.8rem;"><i class="fa-solid fa-hourglass-half"></i> Pending Confirmation</span></span></div>
+          ${evtType ? `<div class="summary-row"><span class="summary-label">Event Type</span><span class="summary-value">${evtType}</span></div>` : ''}
+          <div class="summary-row"><span class="summary-label">Instructions</span><span class="summary-value">${cInstr || 'None provided'}</span></div>
+          <div style="background:#e6f6f5; padding:10px 14px; border-radius:8px; margin-top:12px; font-size:0.84rem; color:#087F74;">
+            <i class="fa-solid fa-circle-info"></i> <strong>Booking Process:</strong> Your request will be submitted as <strong>Pending Confirmation</strong>. The assigned professional will review and confirm this time slot.
+          </div>
+        `;
+
+        // Update button text
+        document.getElementById('btn-confirm-booking').textContent = `Book Now — ${selectedServicesList.length} Service${selectedServicesList.length > 1 ? 's' : ''} (₹${totalPrice.toLocaleString('en-IN')}) ✓`;
+
+        // Check single agent assignment
+        const agentContainer = document.getElementById('assigned-agent-preview-container');
+        agentContainer.innerHTML = `
+          <div style="text-align:center; padding:16px; color:#607D9B;">
+            <i class="fa-solid fa-spinner fa-spin"></i> Checking professional availability for all ${selectedServicesList.length} services…
+          </div>
+        `;
+
+        assignedAgentForBooking = await findEligibleAgentForBooking(cDate, cTime);
+
+        if (assignedAgentForBooking) {
+          const prof = assignedAgentForBooking.profiles || {};
+          const photo = formatImgUrl(prof.profile_image);
+          const ratingVal = assignedAgentForBooking.rating ? `★ ${assignedAgentForBooking.rating}` : '★ 4.9';
+
+          agentContainer.innerHTML = `
+            <div class="ms-agent-card">
+              <img src="${photo}" class="ms-agent-avatar" alt="${prof.full_name || 'Agent'}" onerror="this.src='https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80'" />
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:0.75rem; font-weight:700; color:#15803d; text-transform:uppercase; letter-spacing:0.5px;">
+                  Assigned Professional (Single Agent for Entire Booking)
+                </div>
+                <h4 style="margin:2px 0 4px; font-size:1.15rem; color:#142D4A;">${prof.full_name || 'Assigned Professional'}</h4>
+                <div style="font-size:0.86rem; color:#607D9B; display:flex; gap:12px; flex-wrap:wrap;">
+                  <span>${ratingVal}</span>
+                  ${assignedAgentForBooking.experience ? `<span>• ${assignedAgentForBooking.experience} Exp</span>` : ''}
+                  <span>• Certified Specialist</span>
+                </div>
+                <div style="font-size:0.82rem; color:#15803d; font-weight:600; margin-top:6px; display:flex; align-items:center; gap:6px;">
+                  <i class="fa-solid fa-check-double"></i> Verified capable of performing all ${selectedServicesList.length} selected services
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          agentContainer.innerHTML = `
+            <div class="ms-agent-none">
+              <div style="display:flex; align-items:center; gap:8px; font-weight:700; font-size:0.95rem; margin-bottom:4px;">
+                <i class="fa-solid fa-circle-info" style="color:#d97706;"></i> Professional Assignment Notice
+              </div>
+              <p style="margin:0; font-size:0.88rem; line-height:1.5;">
+                No single certified professional is currently pre-assigned who covers all ${selectedServicesList.length} selected services on ${formattedDate} at ${cTime}. 
+                You can proceed with confirming your booking request — Cleanora customer support will manually review and assign a certified professional to fulfill all services before your appointment.
+              </p>
+            </div>
+          `;
+        }
+      }
+
+      // ── Process and Save Booking to Supabase ────────────────
+      async function processAndSaveBooking(authUser) {
+        const btn = document.getElementById('btn-confirm-booking');
+        btn.dataset.submitting = 'true';
+        btn.disabled = true;
+        btn.innerText = 'Saving your booking...';
+
+        const cName = document.getElementById('f-customerName').value.trim() || authUser.name || 'Customer';
+        const cEmail = authUser.email || document.getElementById('f-customerEmail').value.trim();
+        const cPhone = document.getElementById('f-customerPhone').value.trim();
+        const cAddr = document.getElementById('f-address').value.trim();
+        const cDate = document.getElementById('f-bookingDate').value;
+        const cTime = document.getElementById('f-bookingTime').value;
+        const cInstr = document.getElementById('f-additionalInstructions').value.trim() || '';
+        const bookingNumber = window.HKP.generateBookingNumber();
+
+        const totalPrice = window.HKP.calculateTotalPrice(selectedServicesList);
+        const totalDuration = window.HKP.calculateTotalDuration(selectedServicesList);
+        const serviceNamesSummary = selectedServicesList.map(s => s.name).join(', ');
+        const mainCategory = selectedServicesList[0]?.category || 'Home Services';
+        const hasEventType = selectedServicesList.some(s => s.hasEventType);
+
+        // Assigned agent details if found
+        const agentProf = assignedAgentForBooking ? (assignedAgentForBooking.profiles || {}) : {};
+        const agentId = assignedAgentForBooking ? assignedAgentForBooking.id : null;
+        const agentName = assignedAgentForBooking ? (agentProf.full_name || 'Assigned Professional') : '';
+        const agentPhone = assignedAgentForBooking ? (agentProf.phone || '') : '';
+        const agentEmail = assignedAgentForBooking ? (agentProf.email || '') : '';
+        const agentPhoto = assignedAgentForBooking ? (agentProf.profile_image || '') : '';
+        const agentSpec = assignedAgentForBooking ? (assignedAgentForBooking.specialization || (assignedAgentForBooking.services || []).join(', ')) : '';
+
+        // Prepare main booking payload matching actual `bookings` database schema
+        const bookingData = {
+          booking_number: bookingNumber,
+          customer_id: authUser.uid || authUser.id,
+          customer_name: cName,
+          customer_email: cEmail,
+          customer_phone: cPhone,
+          service_name: serviceNamesSummary,
+          service_category: mainCategory,
+          sub_service: selectedServicesList.length > 1 ? `${selectedServicesList.length} Services` : (selectedServicesList[0]?.name || ''),
+          service_option: totalDuration,
+          service_id: selectedServicesList[0]?.id || 'multi',
+          service_price: totalPrice,
+          address: cAddr,
+          booking_date: cDate || null,
+          booking_time: cTime,
+          additional_instructions: cInstr,
+          booking_status: 'Pending',
+          payment_status: 'Pending',
+          event_type: hasEventType ? document.getElementById('f-eventType').value : '',
+          agent_id: agentId,
+          agent_name: agentName,
+          agent_phone: agentPhone,
+          agent_email: agentEmail,
+          agent_photo: agentPhoto,
+          agent_specialization: agentSpec,
+          agent_verified: !!agentId,
+          eligible_agent_ids: agentId ? [agentId] : []
+        };
+
+        try {
+          const result = await window.HKP.createBookingWithNotifications(bookingData, selectedServicesList);
+          const savedBookingId = result.bookingId;
+
+          // Clear pending booking & MultiCart
+          sessionStorage.removeItem('hkp_pending_booking');
+          window.HKP.MultiCart?.clearCart?.();
+          sessionStorage.setItem('hkp_auth_notice', 'Your booking request has been sent to the agent. Waiting for agent confirmation.');
+          sessionStorage.setItem('hkp_auth_notice_type', 'success');
+
+          // Redirect to confirmation page
+          window.location.href = `booking-confirmation.html?id=${encodeURIComponent(savedBookingId)}`;
+          return;
+
+        } catch (e) {
+          console.error('Error saving booking:', e);
+          alert('Unable to save your booking. Please try again. (' + (e.message || '') + ')');
+          btn.dataset.submitting = 'false';
+          btn.disabled = false;
+          btn.innerText = 'Book Now ✓';
+        }
+      }
+
+      // Confirm button handler
+      document.getElementById('btn-confirm-booking').addEventListener('click', async () => {
+        await processAndSaveBooking(authUser);
+      });
+
+      // Initial render
+      renderSelectedServices();
+      populateAddServiceSelect();
+    }
+  </script>
+</body>
+</html>

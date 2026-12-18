@@ -1,0 +1,20 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleanora | Reviews</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+  <header class="site-header"><div class="container navbar"><a href="../index.html" class="logo"><span class="logo-mark">C</span> Cleanora</a><nav class="nav-links"><a href="../index.html">Home</a><a href="../services.html">Services</a><a href="bookings.html">Bookings</a></nav><div class="nav-actions"><button class="btn btn-primary mobile-toggle">☰</button><button class="btn btn-outline" data-logout>Logout</button></div></div></header>
+  <main class="section"><div class="container"><div class="section-header"><h2>Reviews & Ratings</h2></div><form id="review-form" class="panel"><div class="form-group"><label>Rating</label><select name="rating"><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option></select></div><div class="form-group"><label>Review</label><textarea name="comment" placeholder="Write your review"></textarea></div><button class="btn btn-primary" type="submit">Submit Review</button></form><div id="reviews-list" style="margin-top:24px;"></div></div></main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/reviews.js"></script>
+</body>
+</html>
